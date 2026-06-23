@@ -11,6 +11,8 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
 CACHE_FILE = os.path.join(HERE, "odds_cache.json")
 OUTPUT_FILE = os.path.join(HERE, "dashboard_data.json")
 
