@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>赔率异动监控 | Arbitrage Scanner</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card-bg: #1a1d27;
+    --card-hover: #222537;
+    --border: #2a2d3a;
+    --text: #e1e4ed;
+    --text-dim: #8b8fa3;
+    --green: #00c853;
+    --green-bg: #00c8531a;
+    --red: #ff5252;
+    --red-bg: #ff52521a;
+    --blue: #448aff;
+    --orange: #ffab40;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  /* ── Top Bar ── */
+  .topbar {
+    display: flex; align-items: center; gap: 24px;
+    padding: 16px 20px; background: var(--card-bg);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .topbar .title {
+    font-size: 20px; font-weight: 700; letter-spacing: -0.3px;
+    margin-right: auto;
+  }
+  .topbar .title span { color: var(--green); }
+  .stat {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 6px 16px; background: var(--bg); border-radius: 8px;
+    min-width: 80px;
+  }
+  .stat .value { font-size: 24px; font-weight: 700; }
+  .stat .label { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+  .stat.arb .value { color: var(--green); }
+  .stat.alert .value { color: var(--orange); }
+
+  .btn {
+    padding: 10px 20px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--card-bg); color: var(--text); cursor: pointer;
+    font-size: 13px; transition: all 0.2s;
+  }
+  .btn:hover { border-color: var(--blue); color: var(--blue); }
+
+  /* ── Grid ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 16px;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--card-bg); border: 1.5px solid var(--border);
+    border-radius: var(--radius); padding: 18px 20px;
+    cursor: pointer; transition: all 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .card:hover { background: var(--card-hover); border-color: #4a4d5a; }
+  .card.arbitrage {
+    border-color: var(--green);
+    box-shadow: 0 0 20px rgba(0,200,83,0.08);
+  }
+  .card.arbitrage::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--green), #69f0ae);
+  }
+  .card.expanded { border-color: var(--blue); }
+
+  /* ── Card Header ── */
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .card-teams { font-size: 17px; font-weight: 700; }
+  .card-teams .vs { color: var(--text-dim); font-weight: 400; margin: 0 8px; }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px;
+    text-transform: uppercase;
+  }
+  .badge-arb {
+    background: var(--green-bg); color: var(--green);
+  }
+  .badge-round {
+    background: var(--bg); color: var(--text-dim);
+    font-size: 10px;
+  }
+
+  /* ── Odds Row ── */
+  .odds-row {
+    display: flex; gap: 12px; margin-bottom: 10px;
+  }
+  .odds-col {
+    flex: 1; text-align: center; padding: 10px 6px;
+    background: var(--bg); border-radius: 8px;
+  }
+  .odds-col .outcome { font-size: 11px; color: var(--text-dim); margin-bottom: 4px; }
+  .odds-col .price { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+  .odds-col .price.down { color: var(--red); }
+  .odds-col .bookmaker-name {
+    font-size: 10px; color: var(--text-dim); margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* ── Prob Bar ── */
+  .prob-row {
+    display: flex; height: 6px; border-radius: 3px; overflow: hidden;
+    background: var(--bg); margin-bottom: 8px;
+  }
+  .prob-row .prob-h { background: var(--red); }
+  .prob-row .prob-d { background: var(--orange); }
+  .prob-row .prob-a { background: var(--blue); }
+
+  .card-meta {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 10px; color: var(--text-dim);
+  }
+  .card-meta .overround { color: var(--orange); }
+
+  /* ── Arbitrage detail inside card ── */
+  .arb-detail {
+    display: none; margin-top: 14px; padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .card.expanded .arb-detail { display: block; }
+  .card.expanded .all-odds-table { display: block; }
+
+  .arb-detail-inner {
+    background: var(--green-bg); border-radius: 8px; padding: 12px 14px;
+    display: flex; gap: 20px; flex-wrap: wrap; align-items: center;
+  }
+  .arb-detail-inner .return {
+    font-size: 28px; font-weight: 800; color: var(--green);
+  }
+  .arb-detail-inner .breakdown {
+    font-size: 12px; color: var(--text-dim); line-height: 1.6;
+  }
+  .arb-detail-inner .breakdown strong { color: var(--text); }
+
+  /* ── All Odds Table ── */
+  .all-odds-table {
+    display: none; margin-top: 14px; max-height: 320px; overflow-y: auto;
+    font-size: 11px;
+  }
+  .all-odds-table table {
+    width: 100%; border-collapse: collapse;
+  }
+  .all-odds-table th {
+    position: sticky; top: 0; background: var(--card-bg);
+    color: var(--text-dim); font-weight: 600; padding: 6px 8px;
+    text-align: right; font-size: 10px; border-bottom: 1px solid var(--border);
+  }
+  .all-odds-table th:first-child { text-align: left; }
+  .all-odds-table td {
+    padding: 5px 8px; text-align: right;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+  .all-odds-table td:first-child { text-align: left; color: var(--text-dim); }
+  .all-odds-table .best { color: var(--green); font-weight: 700; }
+
+  /* ── Range Bar ── */
+  .range-bar {
+    display: flex; align-items: center; gap: 6px; margin-top: 6px;
+  }
+  .range-bar .range-label { font-size: 10px; color: var(--text-dim); min-width: 28px; }
+  .range-bar .range-track {
+    flex: 1; height: 4px; background: var(--bg); border-radius: 2px;
+  }
+  .range-bar .range-fill {
+    height: 100%; background: var(--blue); border-radius: 2px;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center; margin-top: 30px; font-size: 11px; color: var(--text-dim);
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .grid { grid-template-columns: 1fr; }
+    .topbar { gap: 12px; }
+    .stat { min-width: 60px; padding: 4px 10px; }
+    .stat .value { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ Top Bar ═══ -->
+<div class="topbar">
+  <div class="title">赔率监控 <span>Arbitrage Scanner</span></div>
+  <div class="stat"><div class="value" id="matchCount">-</div><div class="label">比赛</div></div>
+  <div class="stat arb"><div class="value" id="arbCount">-</div><div class="label">套利机会</div></div>
+  <div class="stat alert"><div class="value" id="maxReturn">-</div><div class="label">最高收益</div></div>
+  <div class="stat"><div class="value" id="bmCount">-</div><div class="label">博彩公司</div></div>
+  <button class="btn" onclick="refresh()">⟳ 刷新</button>
+  <div style="font-size:11px;color:var(--text-dim)" id="updateTime"></div>
+</div>
+
+<!-- ═══ Match Grid ═══ -->
+<div class="grid" id="grid"></div>
+
+<div class="footer">
+  Data: The Odds API (48 bookmakers) · Odds for reference only · No gambling advice
+</div>
+
+<script>
+// ═══ State ═══
+const DATA_URL = 'dashboard_data.json';
+let data = null;
+let expandedCard = null;
+
+// ═══ Fetch & Render ═══
+async function refresh() {
+  const btn = document.querySelector('.btn');
+  btn.textContent = '⟳ 刷新中...';
+  btn.disabled = true;
+
+  try {
+    const resp = await fetch(DATA_URL + '?t=' + Date.now());
+    data = await resp.json();
+    render();
+    document.getElementById('updateTime').textContent =
+      '更新于 ' + data.generated_at_iso;
+  } catch (e) {
+    console.error('Fetch error:', e);
+    document.getElementById('updateTime').textContent = '加载失败';
+  }
+
+  btn.textContent = '⟳ 刷新';
+  btn.disabled = false;
+}
+
+// ═══ Render ═══
+function render() {
+  if (!data || !data.matches) return;
+
+  // Summary
+  document.getElementById('matchCount').textContent = data.total_matches;
+  document.getElementById('arbCount').textContent = data.arbitrage_count;
+  document.getElementById('bmCount').textContent = data.total_bookmakers;
+
+  const maxRet = Math.max(...data.matches.map(m => m.arb_return || 0));
+  document.getElementById('maxReturn').textContent = maxRet > 0 ? maxRet.toFixed(1) + '%' : 'N/A';
+
+  // Grid
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+
+  data.matches.forEach((m, idx) => {
+    const card = document.createElement('div');
+    card.className = 'card' + (m.arbitrage ? ' arbitrage' : '');
+    card.id = 'card-' + idx;
+    card.onclick = () => toggleCard(idx);
+
+    // Badges
+    let badges = `<span class="badge badge-round">${m.match_number}</span>`;
+    if (m.arbitrage) {
+      badges += ` <span class="badge badge-arb">套利 ${m.arb_return}%</span>`;
+    }
+
+    // Odds
+    const hClass = m.best_home ? '' : '';
+    let oddsHTML = `
+    <div class="odds-row">
+      <div class="odds-col">
+        <div class="outcome">主胜</div>
+        <div class="price">${m.best_home ? m.best_home.odds : '-'}</div>
+        <div class="bookmaker-name">${m.best_home ? m.best_home.bookmaker : ''}</div>
+      </div>
+      <div class="odds-col">
+        <div class="outcome">平局</div>
+        <div class="price">${m.best_draw ? m.best_draw.odds : '-'}</div>
+        <div class="bookmaker-name">${m.best_draw ? m.best_draw.bookmaker : ''}</div>
+      </div>
+      <div class="odds-col">
+        <div class="outcome">客胜</div>
+        <div class="price">${m.best_away ? m.best_away.odds : '-'}</div>
+        <div class="bookmaker-name">${m.best_away ? m.best_away.bookmaker : ''}</div>
+      </div>
+    </div>`;
+
+    // Probability bar
+    const impTotal = m.implied_home_pct + m.implied_draw_pct + m.implied_away_pct;
+    const hPct = impTotal > 0 ? (m.implied_home_pct / impTotal * 100) : 33;
+    const dPct = impTotal > 0 ? (m.implied_draw_pct / impTotal * 100) : 33;
+    const aPct = impTotal > 0 ? (m.implied_away_pct / impTotal * 100) : 33;
+
+    let probHTML = `
+    <div class="prob-row">
+      <div class="prob-h" style="width:${hPct.toFixed(1)}%"></div>
+      <div class="prob-d" style="width:${dPct.toFixed(1)}%"></div>
+      <div class="prob-a" style="width:${aPct.toFixed(1)}%"></div>
+    </div>`;
+
+    // Meta
+    let metaHTML = `
+    <div class="card-meta">
+      <span>${m.num_bookmakers}家博彩</span>
+      <span>${m.age_hours}h前</span>
+      ${m.overround > 0 ? `<span class="overround">Overround +${m.overround}%</span>` : ''}
+      ${Math.max(m.spread.home_spread_pct, m.spread.draw_spread_pct, m.spread.away_spread_pct) > 10
+        ? `<span style="color:var(--orange)">高离散 ${Math.max(m.spread.home_spread_pct, m.spread.draw_spread_pct, m.spread.away_spread_pct)}%</span>`
+        : ''}
+    </div>`;
+
+    // Arbitrage detail (hidden by default)
+    let arbDetailHTML = '';
+    if (m.arbitrage) {
+      arbDetailHTML = `
+      <div class="arb-detail">
+        <div class="arb-detail-inner">
+          <div class="return">${m.arb_return}%</div>
+          <div class="breakdown">
+            保证收益 · margin=${m.arb_margin.toFixed(4)} · 无风险套利<br>
+            <strong>主胜</strong> ${m.arb_best_home.bookmaker} @ ${m.arb_best_home.odds} &nbsp;
+            <strong>平局</strong> ${m.arb_best_draw.bookmaker} @ ${m.arb_best_draw.odds} &nbsp;
+            <strong>客胜</strong> ${m.arb_best_away.bookmaker} @ ${m.arb_best_away.odds}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    // All odds table
+    let tableHTML = buildOddsTable(m);
+
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="card-teams">${m.team1} <span class="vs">vs</span> ${m.team2}</div>
+        <div>${badges}</div>
+      </div>
+      ${oddsHTML}
+      ${probHTML}
+      ${metaHTML}
+      ${arbDetailHTML}
+      ${tableHTML}
+    `;
+
+    grid.appendChild(card);
+  });
+}
+
+function buildOddsTable(m) {
+  if (!m.all_odds || m.all_odds.length === 0) return '';
+
+  let rows = m.all_odds.map(o => {
+    const isBH = m.arb_best_home && o.bookmaker === m.arb_best_home.bookmaker;
+    const isBD = m.arb_best_draw && o.bookmaker === m.arb_best_draw.bookmaker;
+    const isBA = m.arb_best_away && o.bookmaker === m.arb_best_away.bookmaker;
+    return `<tr>
+      <td>${o.bookmaker}</td>
+      <td class="${isBH ? 'best' : ''}">${o.home}</td>
+      <td class="${isBD ? 'best' : ''}">${o.draw}</td>
+      <td class="${isBA ? 'best' : ''}">${o.away}</td>
+    </tr>`;
+  }).join('');
+
+  // Sort by home odds
+  return `
+  <div class="all-odds-table">
+    <table>
+      <thead><tr><th>博彩公司</th><th>主胜</th><th>平局</th><th>客胜</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>`;
+}
+
+function toggleCard(idx) {
+  const card = document.getElementById('card-' + idx);
+  if (!card) return;
+
+  if (expandedCard && expandedCard !== idx) {
+    const prev = document.getElementById('card-' + expandedCard);
+    if (prev) prev.classList.remove('expanded');
+  }
+
+  card.classList.toggle('expanded');
+  expandedCard = card.classList.contains('expanded') ? idx : null;
+}
+
+// ═══ Init ═══
+refresh();
+setInterval(refresh, 60000); // 每分钟自动刷新
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+
+# Secrets (API keys, tokens)
+odds_config.json
+*.env
+.env*
+
+# Cached data (can be regenerated)
+odds_cache.json
+dashboard_data.json
+pipeline_output.txt
+r2_predictions.txt
+
+# Personal data
+betting_log.json
+betting_log.json.*
+team_news.json
+
+# OS files
+Thumbs.db
+.DS_Store

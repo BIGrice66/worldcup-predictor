@@ -1,0 +1,1263 @@
+{
+  "乌兹别克": {
+    "Eldor Shomurodov": {
+      "rating": 7.43,
+      "apps": 34,
+      "league": "Super Lig"
+    },
+    "Abdukodir Khusanov": {
+      "rating": 7.12,
+      "apps": 21,
+      "league": "Premier League"
+    },
+    "Abbosbek Fayzullaev": {
+      "rating": 7.11,
+      "apps": 17,
+      "league": "Super Lig"
+    }
+  },
+  "乌拉圭": {
+    "Federico Valverde": {
+      "rating": 7.6,
+      "apps": 33,
+      "league": "LaLiga"
+    },
+    "Ronald Araujo": {
+      "rating": 6.9,
+      "apps": 24,
+      "league": "LaLiga"
+    },
+    "Rodrigo Bentancur": {
+      "rating": 7.11,
+      "apps": 26,
+      "league": "Premier League"
+    },
+    "Manuel Ugarte": {
+      "rating": 6.69,
+      "apps": 22,
+      "league": "Premier League"
+    }
+  },
+  "伊拉克": {
+    "Zidane Iqbal": {
+      "rating": 6.88,
+      "apps": 11,
+      "league": "Eerste Divisie"
+    },
+    "Ali Al-Hamadi": {
+      "rating": 6.24,
+      "apps": 13,
+      "league": "League One"
+    },
+    "Marko Farji": {
+      "rating": 6.01,
+      "apps": 2,
+      "league": "Serie B"
+    },
+    "Amir Al-Ammari": {
+      "rating": 7.02,
+      "apps": 33,
+      "league": "Ekstraklasa"
+    },
+    "Kevin Yakob": {
+      "rating": 6.98,
+      "apps": 26,
+      "league": "Superligaen"
+    },
+    "Aimar Sher": {
+      "rating": 7.25,
+      "apps": 9,
+      "league": "Eliteserien"
+    }
+  },
+  "伊朗": {
+    "Mehdi Taremi": {
+      "rating": 7.32,
+      "apps": 24,
+      "league": "Super League"
+    },
+    "Alireza Jahanbakhsh": {
+      "rating": 7.32,
+      "apps": 24,
+      "league": "Super League"
+    },
+    "Saman Ghoddos": {
+      "rating": 7.03,
+      "apps": 25,
+      "league": "Pro League"
+    },
+    "Saeid Ezatolahi": {
+      "rating": 7.32,
+      "apps": 22,
+      "league": "UAE Pro League"
+    },
+    "Mohammad Mohebi": {
+      "rating": 6.74,
+      "apps": 28,
+      "league": "Russian Premier"
+    },
+    "Mehdi Ghayedi": {
+      "rating": 6.79,
+      "apps": 20,
+      "league": "UAE Pro League"
+    },
+    "Alireza Beiranvand": {
+      "rating": 6.8,
+      "apps": 0,
+      "league": "Persian Gulf Pro League"
+    }
+  },
+  "佛得角": {
+    "Ryan Mendes": {
+      "rating": 6.8,
+      "apps": 29,
+      "league": "1. Lig"
+    },
+    "Jamiro Monteiro": {
+      "rating": 7.02,
+      "apps": 21,
+      "league": "Eredivisie"
+    },
+    "Kevin Pina": {
+      "rating": 6.88,
+      "apps": 27,
+      "league": "Russian Premier"
+    },
+    "Garry Rodrigues": {
+      "rating": 6.65,
+      "apps": 31,
+      "league": "Cyprus League"
+    }
+  },
+  "克罗地亚": {
+    "Luka Modrić": {
+      "rating": 7.58,
+      "apps": 34,
+      "league": "Serie A"
+    },
+    "Joško Gvardiol": {
+      "rating": 7.19,
+      "apps": 18,
+      "league": "Premier League"
+    },
+    "Mateo Kovačić": {
+      "rating": 6.76,
+      "apps": 6,
+      "league": "Premier League"
+    }
+  },
+  "刚果金": {
+    "Chancel Mbemba": {
+      "rating": 6.89,
+      "apps": 13,
+      "league": "Ligue 1"
+    },
+    "Yoane Wissa": {
+      "rating": 6.24,
+      "apps": 19,
+      "league": "Premier League"
+    },
+    "Aaron Wan-Bissaka": {
+      "rating": 6.8,
+      "apps": 25,
+      "league": "Premier League"
+    }
+  },
+  "加拿大": {
+    "Alphonso Davies": {
+      "rating": 7.11,
+      "apps": 13,
+      "league": "Bundesliga"
+    },
+    "Jonathan David": {
+      "rating": 6.7,
+      "apps": 35,
+      "league": "Serie A"
+    },
+    "Cyle Larin": {
+      "rating": 6.96,
+      "apps": 16,
+      "league": "Championship"
+    },
+    "Ismael Kone": {
+      "rating": 6.91,
+      "apps": 35,
+      "league": "Serie A"
+    },
+    "Tajon Buchanan": {
+      "rating": 6.72,
+      "apps": 34,
+      "league": "LaLiga"
+    },
+    "Alistair Johnston": {
+      "rating": 7.54,
+      "apps": 7,
+      "league": "Premiership"
+    },
+    "Promise David": {
+      "rating": 6.92,
+      "apps": 24,
+      "league": "Belgian Pro League"
+    },
+    "Jonathan Osorio": {
+      "rating": 7.04,
+      "apps": 14,
+      "league": "MLS"
+    },
+    "Stephen Eustaquio": {
+      "rating": 6.34,
+      "apps": 8,
+      "league": "Liga Portugal"
+    },
+    "Moise Bombito": {
+      "rating": 6.73,
+      "apps": 2,
+      "league": "Ligue 1"
+    }
+  },
+  "南非": {
+    "Ronwen Williams": {
+      "rating": 7.14,
+      "apps": 0,
+      "league": "Premiership"
+    },
+    "Teboho Mokoena": {
+      "rating": 7.29,
+      "apps": 23,
+      "league": "Premiership"
+    },
+    "Lyle Foster": {
+      "rating": 6.24,
+      "apps": 26,
+      "league": "Premier League"
+    },
+    "Oswin Appollis": {
+      "rating": 7.46,
+      "apps": 30,
+      "league": "Premiership"
+    },
+    "Relebohile Mofokeng": {
+      "rating": 7.84,
+      "apps": 27,
+      "league": "Premiership"
+    },
+    "Evidence Makgopa": {
+      "rating": 6.95,
+      "apps": 24,
+      "league": "Premiership"
+    },
+    "Iqraam Rayners": {
+      "rating": 6.93,
+      "apps": 26,
+      "league": "Premiership"
+    },
+    "Sphephelo Sithole": {
+      "rating": 6.48,
+      "apps": 26,
+      "league": "Liga Portugal 2"
+    }
+  },
+  "厄瓜多尔": {
+    "Moisés Caicedo": {
+      "rating": 7.1,
+      "apps": 33,
+      "league": "Premier League"
+    },
+    "Piero Hincapié": {
+      "rating": 7.07,
+      "apps": 25,
+      "league": "Premier League"
+    },
+    "Willian Pacho": {
+      "rating": 7.05,
+      "apps": 23,
+      "league": "Ligue 1"
+    },
+    "Enner Valencia": {
+      "rating": 6.59,
+      "apps": 12,
+      "league": "Liga MX Clausura"
+    }
+  },
+  "哥伦比亚": {
+    "Luis Díaz": {
+      "rating": 7.75,
+      "apps": 32,
+      "league": "Bundesliga"
+    },
+    "Daniel Muñoz": {
+      "rating": 7.15,
+      "apps": 29,
+      "league": "Premier League"
+    },
+    "Jefferson Lerma": {
+      "rating": 6.73,
+      "apps": 31,
+      "league": "Premier League"
+    }
+  },
+  "土耳其": {
+    "Hakan Çalhanoğlu": {
+      "rating": 7.8,
+      "apps": 22,
+      "league": "Serie A"
+    },
+    "Arda Güler": {
+      "rating": 7.43,
+      "apps": 33,
+      "league": "LaLiga"
+    },
+    "Kenan Yıldız": {
+      "rating": 7.5,
+      "apps": 36,
+      "league": "Serie A"
+    },
+    "Ferdi Kadıoğlu": {
+      "rating": 6.93,
+      "apps": 37,
+      "league": "Premier League"
+    }
+  },
+  "埃及": {
+    "Omar Marmoush": {
+      "rating": 6.94,
+      "apps": 21,
+      "league": "Premier League"
+    },
+    "Mohamed Salah": {
+      "rating": 7.07,
+      "apps": 27,
+      "league": "Premier League"
+    },
+    "Mahmoud Trezeguet": {
+      "rating": 7.48,
+      "apps": 21,
+      "league": "Egyptian Premier"
+    },
+    "Ahmed Zizo": {
+      "rating": 7.46,
+      "apps": 25,
+      "league": "Egyptian Premier"
+    }
+  },
+  "塞内加尔": {
+    "Sadio Mané": {
+      "rating": 7.9,
+      "apps": 25,
+      "league": "Saudi Pro League"
+    },
+    "Pape Matar Sarr": {
+      "rating": 7.1,
+      "apps": 36,
+      "league": "Premier League"
+    },
+    "Ismaïla Sarr": {
+      "rating": 6.91,
+      "apps": 28,
+      "league": "Premier League"
+    }
+  },
+  "墨西哥": {
+    "Edson Álvarez": {
+      "rating": 7.14,
+      "apps": 12,
+      "league": "Super Lig"
+    },
+    "Santiago Giménez": {
+      "rating": 6.41,
+      "apps": 16,
+      "league": "Serie A"
+    },
+    "Raúl Jiménez": {
+      "rating": 6.74,
+      "apps": 36,
+      "league": "Premier League"
+    }
+  },
+  "奥地利": {
+    "David Alaba": {
+      "rating": 6.58,
+      "apps": 11,
+      "league": "LaLiga"
+    },
+    "Konrad Laimer": {
+      "rating": 7.34,
+      "apps": 29,
+      "league": "Bundesliga"
+    },
+    "Marcel Sabitzer": {
+      "rating": 6.97,
+      "apps": 26,
+      "league": "Bundesliga"
+    },
+    "Kevin Danso": {
+      "rating": 6.9,
+      "apps": 24,
+      "league": "Premier League"
+    }
+  },
+  "巴拉圭": {
+    "Julio Enciso": {
+      "rating": 6.99,
+      "apps": 27,
+      "league": "Ligue 1"
+    },
+    "Diego Gómez": {
+      "rating": 6.91,
+      "apps": 32,
+      "league": "Premier League"
+    },
+    "Antonio Sanabria": {
+      "rating": 6.19,
+      "apps": 25,
+      "league": "Serie A"
+    },
+    "Miguel Almiron": {
+      "rating": 7.19,
+      "apps": 31,
+      "league": "MLS"
+    },
+    "Omar Alderete": {
+      "rating": 6.92,
+      "apps": 33,
+      "league": "Premier League"
+    },
+    "Andres Cubas": {
+      "rating": 7.07,
+      "apps": 31,
+      "league": "MLS"
+    },
+    "Ramon Sosa": {
+      "rating": 6.71,
+      "apps": 15,
+      "league": "Serie A Brazil"
+    },
+    "Gustavo Gomez": {
+      "rating": 7.1,
+      "apps": 16,
+      "league": "Serie A Brazil"
+    }
+  },
+  "巴拿马": {
+    "Amir Murillo": {
+      "rating": 6.92,
+      "apps": 12,
+      "league": "Super Lig"
+    },
+    "José Córdoba": {
+      "rating": 7.19,
+      "apps": 28,
+      "league": "Championship"
+    },
+    "Adalberto Carrasquilla": {
+      "rating": 7.0,
+      "apps": 21,
+      "league": "Liga MX"
+    },
+    "Jose Fajardo": {
+      "rating": 6.93,
+      "apps": 15,
+      "league": "Serie A Ecuador"
+    },
+    "Yoel Barcenas": {
+      "rating": 6.57,
+      "apps": 17,
+      "league": "Liga MX"
+    },
+    "Anibal Godoy": {
+      "rating": 7.19,
+      "apps": 30,
+      "league": "MLS"
+    }
+  },
+  "巴西": {
+    "Raphinha": {
+      "rating": 7.77,
+      "apps": 22,
+      "league": "LaLiga"
+    },
+    "Bruno Guimarães": {
+      "rating": 7.52,
+      "apps": 29,
+      "league": "Premier League"
+    },
+    "Endrick": {
+      "rating": 7.39,
+      "apps": 16,
+      "league": "Ligue 1"
+    }
+  },
+  "库拉索": {
+    "Riechedly Bazoer": {
+      "rating": 6.08,
+      "apps": 15,
+      "league": "Super Lig"
+    },
+    "Tahith Chong": {
+      "rating": 6.42,
+      "apps": 21,
+      "league": "Championship"
+    },
+    "Armando Obispo": {
+      "rating": 6.75,
+      "apps": 17,
+      "league": "Eredivisie"
+    },
+    "Juninho Bacuna": {
+      "rating": 6.86,
+      "apps": 13,
+      "league": "Eredivisie"
+    },
+    "Jurgen Locadia": {
+      "rating": 6.79,
+      "apps": 10,
+      "league": "USL Championship"
+    },
+    "Leandro Bacuna": {
+      "rating": 6.92,
+      "apps": 32,
+      "league": "1. Lig"
+    },
+    "Sontje Hansen": {
+      "rating": 6.41,
+      "apps": 17,
+      "league": "Championship"
+    },
+    "Joshua Brenet": {
+      "rating": 6.3,
+      "apps": 11,
+      "league": "Super Lig"
+    }
+  },
+  "德国": {
+    "Manuel Neuer": {
+      "rating": 6.78,
+      "apps": 0,
+      "league": "Bundesliga"
+    },
+    "Joshua Kimmich": {
+      "rating": 7.67,
+      "apps": 29,
+      "league": "Bundesliga"
+    },
+    "Jamal Musiala": {
+      "rating": 7.05,
+      "apps": 15,
+      "league": "Bundesliga"
+    },
+    "Florian Wirtz": {
+      "rating": 7.16,
+      "apps": 33,
+      "league": "Premier League"
+    },
+    "Kai Havertz": {
+      "rating": 6.83,
+      "apps": 12,
+      "league": "Premier League"
+    }
+  },
+  "挪威": {
+    "Erling Haaland": {
+      "rating": 7.68,
+      "apps": 35,
+      "league": "Premier League"
+    },
+    "Martin Ødegaard": {
+      "rating": 7.0,
+      "apps": 24,
+      "league": "Premier League"
+    },
+    "Alexander Sørloth": {
+      "rating": 6.79,
+      "apps": 35,
+      "league": "LaLiga"
+    }
+  },
+  "捷克": {
+    "Tomáš Souček": {
+      "rating": 6.88,
+      "apps": 35,
+      "league": "Premier League"
+    },
+    "Patrik Schick": {
+      "rating": 7.25,
+      "apps": 28,
+      "league": "Bundesliga"
+    },
+    "Vladimír Coufal": {
+      "rating": 7.35,
+      "apps": 34,
+      "league": "Bundesliga"
+    },
+    "Adam Hložek": {
+      "rating": 5.87,
+      "apps": 5,
+      "league": "Bundesliga"
+    }
+  },
+  "摩洛哥": {
+    "Achraf Hakimi": {
+      "rating": 7.18,
+      "apps": 18,
+      "league": "Ligue 1"
+    },
+    "Brahim Diaz": {
+      "rating": 6.84,
+      "apps": 30,
+      "league": "LaLiga"
+    },
+    "Bilal El Khannouss": {
+      "rating": 7.23,
+      "apps": 25,
+      "league": "Bundesliga"
+    }
+  },
+  "新西兰": {
+    "Chris Wood": {
+      "rating": 6.53,
+      "apps": 15,
+      "league": "Premier League"
+    },
+    "Tyler Bindon": {
+      "rating": 6.99,
+      "apps": 25,
+      "league": "Championship"
+    },
+    "Ben Old": {
+      "rating": 7.03,
+      "apps": 30,
+      "league": "Ligue 2"
+    },
+    "Marko Stamenic": {
+      "rating": 6.82,
+      "apps": 36,
+      "league": "Championship"
+    },
+    "Liberato Cacace": {
+      "rating": 6.61,
+      "apps": 12,
+      "league": "Championship"
+    }
+  },
+  "日本": {
+    "Takefusa Kubo": {
+      "rating": 7.05,
+      "apps": 24,
+      "league": "LaLiga"
+    },
+    "Wataru Endo": {
+      "rating": 7.02,
+      "apps": 8,
+      "league": "Premier League"
+    },
+    "Kaishu Sano": {
+      "rating": 7.3,
+      "apps": 34,
+      "league": "Bundesliga"
+    },
+    "Daizen Maeda": {
+      "rating": 7.24,
+      "apps": 36,
+      "league": "Premiership"
+    },
+    "Junya Ito": {
+      "rating": 7.17,
+      "apps": 28,
+      "league": "Belgian Pro League"
+    }
+  },
+  "比利时": {
+    "Kevin De Bruyne": {
+      "rating": 7.27,
+      "apps": 18,
+      "league": "Serie A"
+    },
+    "Thibaut Courtois": {
+      "rating": 7.09,
+      "apps": 0,
+      "league": "LaLiga"
+    },
+    "Romelu Lukaku": {
+      "rating": 6.52,
+      "apps": 5,
+      "league": "Serie A"
+    },
+    "Jérémy Doku": {
+      "rating": 7.33,
+      "apps": 30,
+      "league": "Premier League"
+    }
+  },
+  "沙特": {
+    "Salem Al Dawsari": {
+      "rating": 7.55,
+      "apps": 26,
+      "league": "Saudi Pro League"
+    },
+    "Mohamed Kanno": {
+      "rating": 7.38,
+      "apps": 32,
+      "league": "Saudi Pro League"
+    },
+    "Musab Al Juwayr": {
+      "rating": 7.81,
+      "apps": 31,
+      "league": "Saudi Pro League"
+    },
+    "Saud Abdulhamid": {
+      "rating": 6.85,
+      "apps": 25,
+      "league": "Ligue 1"
+    },
+    "Firas Al Buraikan": {
+      "rating": 6.8,
+      "apps": 34,
+      "league": "Saudi Pro League"
+    }
+  },
+  "法国": {
+    "Kylian Mbappé": {
+      "rating": 8.02,
+      "apps": 31,
+      "league": "LaLiga"
+    },
+    "N'Golo Kanté": {
+      "rating": 7.36,
+      "apps": 14,
+      "league": "Super Lig"
+    },
+    "Ousmane Dembélé": {
+      "rating": 7.41,
+      "apps": 22,
+      "league": "Ligue 1"
+    },
+    "William Saliba": {
+      "rating": 7.16,
+      "apps": 31,
+      "league": "Premier League"
+    }
+  },
+  "波黑": {
+    "Edin Džeko": {
+      "rating": 7.44,
+      "apps": 11,
+      "league": "2. Bundesliga"
+    },
+    "Sead Kolašinac": {
+      "rating": 6.78,
+      "apps": 19,
+      "league": "Serie A"
+    },
+    "Amar Dedić": {
+      "rating": 7.12,
+      "apps": 24,
+      "league": "Liga Portugal"
+    },
+    "Ermedin Demirović": {
+      "rating": 7.11,
+      "apps": 25,
+      "league": "Bundesliga"
+    }
+  },
+  "海地": {
+    "Jean-Ricner Bellegarde": {
+      "rating": 6.4,
+      "apps": 26,
+      "league": "Premier League"
+    },
+    "Frantzdy Pierrot": {
+      "rating": 6.06,
+      "apps": 10,
+      "league": "Super Lig"
+    },
+    "Wilson Isidor": {
+      "rating": 6.31,
+      "apps": 32,
+      "league": "Premier League"
+    },
+    "Duckens Nazon": {
+      "rating": 6.87,
+      "apps": 34,
+      "league": "Persian Gulf Pro"
+    },
+    "Danley Jean Jacques": {
+      "rating": 6.97,
+      "apps": 14,
+      "league": "MLS"
+    },
+    "Josue Casimir": {
+      "rating": 6.41,
+      "apps": 31,
+      "league": "Ligue 1"
+    },
+    "Derrick Etienne Jr.": {
+      "rating": 7.5,
+      "apps": 14,
+      "league": "MLS"
+    }
+  },
+  "澳大利亚": {
+    "Mathew Ryan": {
+      "rating": 7.05,
+      "apps": 0,
+      "league": "LaLiga"
+    },
+    "Harry Souttar": {
+      "rating": 7.76,
+      "apps": 2,
+      "league": "Championship"
+    },
+    "Nestory Irankunda": {
+      "rating": 6.77,
+      "apps": 40,
+      "league": "Championship"
+    },
+    "Jackson Irvine": {
+      "rating": 6.76,
+      "apps": 24,
+      "league": "Bundesliga"
+    },
+    "Cristian Volpato": {
+      "rating": 6.78,
+      "apps": 24,
+      "league": "Serie A"
+    },
+    "Jordan Bos": {
+      "rating": 7.43,
+      "apps": 28,
+      "league": "Eredivisie"
+    },
+    "Connor Metcalfe": {
+      "rating": 6.35,
+      "apps": 25,
+      "league": "Bundesliga"
+    },
+    "Ajdin Hrustic": {
+      "rating": 6.87,
+      "apps": 27,
+      "league": "Eredivisie"
+    }
+  },
+  "瑞典": {
+    "Alexander Isak": {
+      "rating": 6.49,
+      "apps": 14,
+      "league": "Premier League"
+    },
+    "Viktor Gyökeres": {
+      "rating": 6.82,
+      "apps": 36,
+      "league": "Premier League"
+    },
+    "Anthony Elanga": {
+      "rating": 6.39,
+      "apps": 32,
+      "league": "Premier League"
+    },
+    "Victor Lindelöf": {
+      "rating": 6.52,
+      "apps": 17,
+      "league": "Premier League"
+    },
+    "Lucas Bergvall": {
+      "rating": 6.56,
+      "apps": 23,
+      "league": "Premier League"
+    },
+    "Yasin Ayari": {
+      "rating": 7.05,
+      "apps": 29,
+      "league": "Premier League"
+    },
+    "Isak Hien": {
+      "rating": 6.81,
+      "apps": 28,
+      "league": "Serie A"
+    },
+    "Mattias Svanberg": {
+      "rating": 6.38,
+      "apps": 24,
+      "league": "Bundesliga"
+    },
+    "Emil Holm": {
+      "rating": 6.93,
+      "apps": 18,
+      "league": "Serie A"
+    }
+  },
+  "瑞士": {
+    "Granit Xhaka": {
+      "rating": 7.24,
+      "apps": 34,
+      "league": "Premier League"
+    },
+    "Gregor Kobel": {
+      "rating": 7.19,
+      "apps": 0,
+      "league": "Bundesliga"
+    },
+    "Manuel Akanji": {
+      "rating": 7.19,
+      "apps": 33,
+      "league": "Serie A"
+    },
+    "Breel Embolo": {
+      "rating": 6.81,
+      "apps": 31,
+      "league": "Ligue 1"
+    }
+  },
+  "科特迪瓦": {
+    "Franck Kessié": {
+      "rating": 7.28,
+      "apps": 26,
+      "league": "Saudi Pro League"
+    },
+    "Amad Diallo": {
+      "rating": 7.19,
+      "apps": 32,
+      "league": "Premier League"
+    },
+    "Nicolas Pépé": {
+      "rating": 7.3,
+      "apps": 36,
+      "league": "LaLiga"
+    },
+    "Ibrahim Sangaré": {
+      "rating": 6.94,
+      "apps": 28,
+      "league": "Premier League"
+    }
+  },
+  "突尼斯": {
+    "Ellyes Skhiri": {
+      "rating": 6.49,
+      "apps": 25,
+      "league": "Bundesliga"
+    },
+    "Hannibal Mejbri": {
+      "rating": 6.64,
+      "apps": 27,
+      "league": "Premier League"
+    },
+    "Elias Achouri": {
+      "rating": 7.0,
+      "apps": 20,
+      "league": "Superligaen"
+    }
+  },
+  "约旦": {
+    "Musa Al-Taamari": {
+      "rating": 7.1,
+      "apps": 36,
+      "league": "Premier League"
+    },
+    "Yazan Al-Arab": {
+      "rating": 7.02,
+      "apps": 12,
+      "league": "K League 1"
+    },
+    "Ali Olwan": {
+      "rating": 6.28,
+      "apps": 2,
+      "league": "Qatar Stars League"
+    },
+    "Ehsan Haddad": {
+      "rating": 6.27,
+      "apps": 5,
+      "league": "Jordan League"
+    },
+    "Noor Al-Rawabdeh": {
+      "rating": 6.5,
+      "apps": 5,
+      "league": "Malaysia League"
+    }
+  },
+  "美国": {
+    "Christian Pulisic": {
+      "rating": 7.11,
+      "apps": 30,
+      "league": "Serie A"
+    },
+    "Weston McKennie": {
+      "rating": 7.22,
+      "apps": 36,
+      "league": "Serie A"
+    },
+    "Gio Reyna": {
+      "rating": 7.1,
+      "apps": 36,
+      "league": "Premier League"
+    },
+    "Folarin Balogun": {
+      "rating": 7.03,
+      "apps": 30,
+      "league": "Ligue 1"
+    }
+  },
+  "苏格兰": {
+    "Andy Robertson": {
+      "rating": 7.1,
+      "apps": 36,
+      "league": "Premier League"
+    },
+    "Kieran Tierney": {
+      "rating": 7.43,
+      "apps": 35,
+      "league": "Premiership"
+    },
+    "Scott McTominay": {
+      "rating": 7.3,
+      "apps": 33,
+      "league": "Serie A"
+    },
+    "Billy Gilmour": {
+      "rating": 7.09,
+      "apps": 17,
+      "league": "Serie A"
+    }
+  },
+  "英格兰": {
+    "Harry Kane": {
+      "rating": 8.14,
+      "apps": 31,
+      "league": "Bundesliga"
+    },
+    "Jude Bellingham": {
+      "rating": 7.53,
+      "apps": 28,
+      "league": "LaLiga"
+    },
+    "Declan Rice": {
+      "rating": 7.56,
+      "apps": 36,
+      "league": "Premier League"
+    },
+    "Bukayo Saka": {
+      "rating": 7.52,
+      "apps": 31,
+      "league": "Premier League"
+    }
+  },
+  "荷兰": {
+    "Virgil van Dijk": {
+      "rating": 7.26,
+      "apps": 38,
+      "league": "Premier League"
+    },
+    "Frenkie de Jong": {
+      "rating": 7.32,
+      "apps": 25,
+      "league": "LaLiga"
+    },
+    "Cody Gakpo": {
+      "rating": 7.17,
+      "apps": 36,
+      "league": "Premier League"
+    },
+    "Ryan Gravenberch": {
+      "rating": 7.25,
+      "apps": 36,
+      "league": "Premier League"
+    }
+  },
+  "葡萄牙": {
+    "Cristiano Ronaldo": {
+      "rating": 7.88,
+      "apps": 30,
+      "league": "Saudi Pro League"
+    },
+    "Bruno Fernandes": {
+      "rating": 8.03,
+      "apps": 35,
+      "league": "Premier League"
+    },
+    "Rafael Leão": {
+      "rating": 7.05,
+      "apps": 29,
+      "league": "Serie A"
+    },
+    "Rúben Dias": {
+      "rating": 7.18,
+      "apps": 26,
+      "league": "Premier League"
+    }
+  },
+  "西班牙": {
+    "Rodri": {
+      "rating": 7.51,
+      "apps": 21,
+      "league": "Premier League"
+    },
+    "Pedri": {
+      "rating": 7.8,
+      "apps": 29,
+      "league": "LaLiga"
+    },
+    "Lamine Yamal": {
+      "rating": 8.33,
+      "apps": 28,
+      "league": "LaLiga"
+    },
+    "Gavi": {
+      "rating": 6.88,
+      "apps": 11,
+      "league": "LaLiga"
+    },
+    "Nico Williams": {
+      "rating": 7.02,
+      "apps": 25,
+      "league": "LaLiga"
+    },
+    "Dani Olmo": {
+      "rating": 7.34,
+      "apps": 33,
+      "league": "LaLiga"
+    }
+  },
+  "阿尔及利亚": {
+    "Rayan Aït-Nouri": {
+      "rating": 7.17,
+      "apps": 17,
+      "league": "Premier League"
+    },
+    "Amine Gouiri": {
+      "rating": 7.1,
+      "apps": 22,
+      "league": "Ligue 1"
+    },
+    "Ramy Bensebaini": {
+      "rating": 7.49,
+      "apps": 21,
+      "league": "Bundesliga"
+    },
+    "Riyad Mahrez": {
+      "rating": 7.55,
+      "apps": 27,
+      "league": "Saudi Pro League"
+    }
+  },
+  "阿根廷": {
+    "Emiliano Martínez": {
+      "rating": 7.07,
+      "apps": 0,
+      "league": "Premier League"
+    },
+    "Lautaro Martínez": {
+      "rating": 7.47,
+      "apps": 30,
+      "league": "Serie A"
+    },
+    "Enzo Fernández": {
+      "rating": 7.3,
+      "apps": 36,
+      "league": "Premier League"
+    }
+  },
+  "韩国": {
+    "Lee Kang-in": {
+      "rating": 7.1,
+      "apps": 36,
+      "league": "Premier League"
+    },
+    "Hwang Hee-chan": {
+      "rating": 7.1,
+      "apps": 36,
+      "league": "Premier League"
+    },
+    "Son Heung-min": {
+      "rating": 7.28,
+      "apps": 12,
+      "league": "MLS"
+    },
+    "Kim Min-jae": {
+      "rating": 7.39,
+      "apps": 25,
+      "league": "Bundesliga"
+    },
+    "Hwang In-beom": {
+      "rating": 7.15,
+      "apps": 17,
+      "league": "Eredivisie"
+    },
+    "Lee Jae-sung": {
+      "rating": 6.81,
+      "apps": 28,
+      "league": "Bundesliga"
+    },
+    "Bae Jun-ho": {
+      "rating": 6.8,
+      "apps": 42,
+      "league": "Championship"
+    },
+    "Oh Hyeon-gyu": {
+      "rating": 7.09,
+      "apps": 13,
+      "league": "Super Lig"
+    }
+  },
+  "加纳": {
+    "Thomas Partey": {
+      "rating": 6.51,
+      "apps": 19,
+      "league": "LaLiga"
+    },
+    "Antoine Semenyo": {
+      "rating": 7.34,
+      "apps": 37,
+      "league": "Premier League"
+    },
+    "Jordan Ayew": {
+      "rating": 6.63,
+      "apps": 42,
+      "league": "Championship"
+    },
+    "Abdul Fatawu Issahaku": {
+      "rating": 7.18,
+      "apps": 44,
+      "league": "Championship"
+    },
+    "Inaki Williams": {
+      "rating": 6.62,
+      "apps": 30,
+      "league": "LaLiga"
+    },
+    "Kamaldeen Sulemana": {
+      "rating": 6.6,
+      "apps": 25,
+      "league": "Serie A"
+    }
+  },
+  "卡塔尔": {
+    "Akram Afif": {
+      "rating": 8.3,
+      "apps": 22,
+      "league": "Qatar Stars League"
+    },
+    "Almoez Ali": {
+      "rating": 6.66,
+      "apps": 4,
+      "league": "Qatar Stars League"
+    },
+    "Hassan Al-Haydos": {
+      "rating": 6.41,
+      "apps": 9,
+      "league": "Qatar Stars League"
+    },
+    "Pedro Miguel": {
+      "rating": 7.12,
+      "apps": 18,
+      "league": "Qatar Stars League"
+    },
+    "Boualem Khoukhi": {
+      "rating": 6.91,
+      "apps": 18,
+      "league": "Qatar Stars League"
+    },
+    "Edmilson Junior": {
+      "rating": 7.27,
+      "apps": 19,
+      "league": "Qatar Stars League"
+    }
+  }
+}
