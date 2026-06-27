@@ -1,0 +1,67 @@
+{
+  "tournament_name": "2026 FIFA World Cup",
+  "hosts": [
+    "United States",
+    "Canada",
+    "Mexico"
+  ],
+  "total_teams": 48,
+  "group_stage": {
+    "num_groups": 12,
+    "teams_per_group": 4,
+    "matches_per_team": 3,
+    "total_matches": 72
+  },
+  "qualification": {
+    "advance_to_ko": 32,
+    "from_group": [
+      "top_2",
+      "best_8_third_place"
+    ],
+    "third_place_tiebreaker_order": [
+      "points",
+      "goal_difference",
+      "goals_for",
+      "fair_play_points",
+      "drawing_lots"
+    ],
+    "group_tiebreaker_order": [
+      "points",
+      "goal_difference",
+      "goals_for",
+      "head_to_head_points",
+      "head_to_head_goal_difference",
+      "head_to_head_goals_for",
+      "fair_play_points",
+      "drawing_lots"
+    ]
+  },
+  "knockout_stage": {
+    "rounds": [
+      "R32",
+      "R16",
+      "QF",
+      "SF",
+      "3rd_place",
+      "Final"
+    ],
+    "r32_match_count": 16,
+    "r32_bracket_format": "predefined_template",
+    "extra_time": "2x15min",
+    "substitutions": "5+1(ET)"
+  },
+  "bracket_template_note": "R32对阵由FIFA预定义模板决定: 小组第1 vs 第3(特定组池) / 小组第1 vs 小组第2 / 小组第2 vs 小组第2。模板已在 monte_carlo.py R32_TEMPLATE 和 match_context.py R32_PATH 中硬编码。如果FIFA修改模板 → 两个文件都需要更新。",
+  "code_assumptions": {
+    "R32_PATH": "match_context.py, 12组×2位置→R32对手",
+    "R32_TEMPLATE": "monte_carlo.py, 16场R32对阵规格",
+    "THIRD_SLOT_OPPONENT": "match_context.py, 8个第3名slot→对手小组第一",
+    "classify_motivation_third_place": "match_context.py classify_motivation(): max_pts >= 4 → 可能有第3出线希望; max_pts < 3 → 基本淘汰"
+  },
+  "last_verified": "2026-06-27T14:54:23Z",
+  "verified_sources": [
+    "https://www.tbsnews.net/sports/world-cup-2026-whos-through-whos-out-and-how-round-32-works-1473531",
+    "https://prod.beinsports.com/en-us/soccer/fifa-world-cup-2026/articles/fifa-world-cup-2026-how-many-third-place-teams-advance-to-the-round-of-32-2026-06-24",
+    "https://www.mlssoccer.com/news/2026-fifa-world-cup-tiebreakers-how-can-teams-advance",
+    "https://www.skysports.com/football/news/12040/13556636/world-cup-2026-bracket-and-knockout-fixtures-whos-facing-who-in-the-last-32-and-route-to-final"
+  ]
+}

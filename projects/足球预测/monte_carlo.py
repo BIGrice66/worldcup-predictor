@@ -64,9 +64,10 @@ R32_TEMPLATE = [
 ]
 
 # R16: R32 winner pairs (indices into R32 winners list)
+# 编号对齐FIFA官方: M89-M96
 R16_PAIRS = [
-    (0,2), (1,4), (3,5), (6,7),     # M89-M92 (top half)
-    (10,11), (8,9), (12,14), (13,15), # M93-M96 (bottom half)
+    (1,4), (0,2), (3,5), (6,7),         # M89(M74/M77) M90(M73/M75) M91(M76/M78) M92(M79/M80)
+    (10,11), (8,9), (13,15), (12,14),   # M93(M83/M84) M94(M81/M82) M95(M86/M88) M96(M85/M87)
 ]
 
 # QF: R16 winner pairs (indices into R16 winners list)

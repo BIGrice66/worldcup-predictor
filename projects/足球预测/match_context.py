@@ -14,7 +14,7 @@
 
 import json
 import os
-from worldcup2026_data import R1_RESULTS, R2_RESULTS, TEAMS, GROUP_DRAW_ORDER
+from worldcup2026_data import R1_RESULTS, R2_RESULTS, R3_RESULTS, TEAMS, GROUP_DRAW_ORDER
 
 INJURY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "injury_watch.json")
 
@@ -37,7 +37,7 @@ def build_standings():
                                        "GF": 0, "GA": 0, "GD": 0, "pts": 0}
 
     # 填入赛果
-    for label, results in [("R1", R1_RESULTS), ("R2", R2_RESULTS)]:
+    for label, results in [("R1", R1_RESULTS), ("R2", R2_RESULTS), ("R3", R3_RESULTS)]:
         for group, matches in results.items():
             for t1, t2, g1, g2 in matches:
                 if group not in standings:
@@ -123,42 +123,326 @@ def classify_motivation(team_name, standings, match_number):
 
     elif match_number == 3:
         # R3: 复杂战意计算
+        # 48队赛制: 小组前2 + 8/12最佳第3 → 32强
+        # ELIMINATED = 数学上不可能晋级 (既追不上第2, 第3出线也无望)
+        if len(others) < 2:
+            return "NORMAL"
+
+        max_pts = pts + 3  # 赢球后的积分
+
         # 已确保出线: 积分已无法被第3名超越
-        #   → 4队制: 前2+8/12最佳第3出线
-        #   简化: 如果积分 ≥ 第3名最大可能积分+1 → 确保出线
-        if len(others) >= 2:
-            third_max_pts = others[1]["pts"] + 3  # 第3名目前积分+赢球
-            if pts > third_max_pts:
-                return "QUALIFIED"
+        third_max_pts = others[1]["pts"] + 3  # 第3名目前积分+赢球
+        if pts > third_max_pts:
+            return "QUALIFIED"
 
         # 确保第1且积分>第2最大可能+1
-        if team_pos == 0 and len(others) >= 1:
+        if team_pos == 0:
             second_max_pts = others[0]["pts"] + 3
             if pts > second_max_pts:
                 return "QUALIFIED"
 
-        # 已出局: 即使赢球也无法进入前2
-        if team_pos >= 2:
-            # 检查赢球后能否超过第2
-            second_pts = others[0]["pts"] if team_pos == 2 else others[1]["pts"]
-            if pts + 3 < second_pts:
-                return "ELIMINATED"
-            # 即使赢球, 第2名平局也能压住你
-            if pts + 3 <= second_pts + 1 and team_pos >= 2:
-                # 复杂, 依赖GD
-                pass
+        # 能否追上前2?
+        second_pts = others[0]["pts"] if team_pos <= 1 else others[1]["pts"]
+        can_reach_top2 = max_pts > second_pts
 
-        # 必须赢: 输球=出局, 赢球=有希望
-        if team_pos >= 2 and pts + 3 >= (others[1]["pts"] if team_pos == 2 else others[0]["pts"]):
+        # 能否以第3名出线? (12选8, 通常4分+尚可GD就够, 3分需运气)
+        # 保守估计: max_pts >= 4 视为有第3出线希望
+        can_qualify_third = max_pts >= 4
+
+        # 已出局: 追不上第2 AND 第3出线也无望 (max_pts < 3 → 基本淘汰)
+        if not can_reach_top2 and max_pts < 3:
+            return "ELIMINATED"
+
+        # 必须赢: 输球=出局, 赢球=有希望(前2或第3)
+        if team_pos >= 2 and can_reach_top2:
+            return "MUST_WIN"
+        if team_pos == 2 and not can_reach_top2 and can_qualify_third:
+            # 追不上第2, 但赢球有望争最佳第3
             return "MUST_WIN"
 
-        # 可以锁定: 赢球稳出线
-        if team_pos <= 1 and pts + 3 > (others[1]["pts"] + 3 if len(others) > 1 else 0):
+        # 可以锁定: 赢球稳出线 (确保前2)
+        if team_pos <= 1 and max_pts > others[1]["pts"] + 3:
             return "CAN_CLINCH"
 
         return "NORMAL"
 
     return "NORMAL"
+
+
+# ═══════════════════════════════════════════════════════════
+# Part 2.5: R32淘汰赛路径 (出线后对手强度 → 战意影响)
+# ═══════════════════════════════════════════════════════════
+
+# 基于FIFA官方R32对阵表 (monte_carlo.py R32_TEMPLATE)
+# {group: {position: (opponent_spec, match_desc)}}
+# position: 1=winner, 2=runner-up, 3=third-place
+# opponent_spec: ("W","X")=group X winner, ("R","X")=runner-up, ("3","...")=3rd
+R32_PATH = {
+    "A": {1: (("3", "CEFHI"), "3rd(CEFHI)"), 2: (("R", "B"), "R-B")},
+    "B": {1: (("3", "EFGIJ"), "3rd(EFGIJ)"), 2: (("R", "A"), "R-A")},
+    "C": {1: (("R", "F"), "R-F"),           2: (("W", "F"), "W-F")},
+    "D": {1: (("3", "BEFIJ"), "3rd(BEFIJ)"), 2: (("R", "G"), "R-G")},
+    "E": {1: (("3", "ABCDF"), "3rd(ABCDF)"), 2: (("R", "I"), "R-I")},
+    "F": {1: (("R", "C"), "R-C"),           2: (("W", "C"), "W-C")},
+    "G": {1: (("3", "AEHIJ"), "3rd(AEHIJ)"), 2: (("R", "D"), "R-D")},
+    "H": {1: (("R", "J"), "R-J"),           2: (("W", "J"), "W-J")},
+    "I": {1: (("3", "CDFGH"), "3rd(CDFGH)"), 2: (("R", "E"), "R-E")},
+    "J": {1: (("R", "H"), "R-H"),           2: (("W", "H"), "W-H")},
+    "K": {1: (("3", "DEIJL"), "3rd(DEIJL)"), 2: (("R", "L"), "R-L")},
+    "L": {1: (("3", "EHIJK"), "3rd(EHIJK)"), 2: (("R", "K"), "R-K")},
+}
+
+# 已知的R32锁定对阵 (基于已完赛的R3赛果): (home, away)
+CONFIRMED_R32 = {
+    # Cape Verde(H2) vs Argentina(J1) — confirmed
+    ("佛得角", "阿根廷"),
+    # Paraguay(R-D or similar) vs Germany — confirmed from search results
+    ("巴拉圭", "德国"),
+    # Australia vs Egypt — confirmed
+    ("澳大利亚", "埃及"),
+}
+
+# 3rd place slot → R32 opponent group winner
+# From R32_TEMPLATE: each 3rd("XYZ") slot faces a specific group winner
+THIRD_SLOT_OPPONENT = {
+    "CEFHI": "A",   # 3rd(C/E/F/H/I) faces W-A
+    "EFGIJ": "B",   # 3rd(E/F/G/I/J) faces W-B
+    "BEFIJ": "D",   # 3rd(B/E/F/I/J) faces W-D
+    "ABCDF": "E",   # 3rd(A/B/C/D/F) faces W-E
+    "AEHIJ": "G",   # 3rd(A/E/H/I/J) faces W-G
+    "CDFGH": "I",   # 3rd(C/D/F/G/H) faces W-I
+    "DEIJL": "K",   # 3rd(D/E/I/J/L) faces W-K
+    "EHIJK": "L",   # 3rd(E/H/I/J/K) faces W-L
+}
+
+
+def _get_third_place_path_strength(team, group, standings, scores):
+    """Estimate R32 opponent if `team` qualifies from `group` as 3rd place.
+
+    A 3rd place team goes to one of 8 slots, each facing a specific group winner.
+    The exact slot depends on constraint satisfaction (MRV), so we average all
+    possible opponents.
+
+    Returns:
+        (opponent_desc, avg_strength, is_certain)
+        opponent_desc=None if can't determine
+    """
+    if scores is None:
+        from scoring_model import calc_all_scores
+        scores = calc_all_scores()
+
+    # Find eligible 3rd place slots for this group
+    eligible_slots = [slot for slot in THIRD_SLOT_OPPONENT if group in slot]
+    if not eligible_slots:
+        return (None, 0, False)
+
+    # Map slots to opponent group winners and get their strength
+    opp_strengths = []
+    opp_names = []
+    for slot in eligible_slots:
+        opp_group = THIRD_SLOT_OPPONENT[slot]
+        og_table = standings.get(opp_group, [])
+        if og_table:
+            winner = og_table[0]["team"]
+            sc = scores.get(winner, {}).get("复合分", 50)
+            opp_strengths.append(sc)
+            opp_names.append(f"W-{opp_group}({winner})")
+
+    if not opp_strengths:
+        return (None, 0, False)
+
+    avg_strength = sum(opp_strengths) / len(opp_strengths)
+    desc = f"3rd→{', '.join(opp_names[:3])}" + (
+        f" +{len(opp_names)-3}组" if len(opp_names) > 3 else "")
+    return (desc, round(avg_strength, 1), False)
+
+
+def _resolve_path_opponent(spec, standings, scores=None):
+    """解析R32对手: spec → (队名, 复合分, is_certain)
+
+    spec类型:
+      ("W","X") → Group X的第1名
+      ("R","X") → Group X的第2名
+      ("3","...") → 3rd-place, 确定但对手未定
+
+    Returns:
+      (opponent_name, composite_score, is_certain)
+      opponent_name=None → 未确定
+    """
+    if scores is None:
+        from scoring_model import calc_all_scores
+        scores = calc_all_scores()
+
+    kind, grp = spec
+
+    if kind == "W":
+        group_table = standings.get(grp, [])
+        if not group_table:
+            return (None, 0, False)
+        team = group_table[0]["team"]
+        sc = scores.get(team, {}).get("复合分", 50)
+        return (team, sc, True)
+    elif kind == "R":
+        group_table = standings.get(grp, [])
+        if not group_table:
+            return (None, 0, False)
+        team = group_table[1]["team"]
+        sc = scores.get(team, {}).get("复合分", 50)
+        return (team, sc, True)
+    elif kind == "3":
+        # 第3名: 对手来自eligible groups的8/12选1, 无法确定具体队伍
+        # 用eligible groups中第3名的平均复合分做粗略估计
+        # Note: grp here is the slot key string (e.g. "DEIJL"), not a group name
+        eligible = list(grp)
+        third_scores = []
+        for g in eligible:
+            tbl = standings.get(g, [])
+            if len(tbl) >= 3:
+                t = tbl[2]["team"]
+                sc = scores.get(t, {}).get("复合分", 50)
+                third_scores.append(sc)
+        if third_scores:
+            avg = sum(third_scores) / len(third_scores)
+            return ("3rd-place pool", round(avg, 1), False)
+        return (None, 0, False)
+    return (None, 0, False)
+
+
+def _classify_bracket_motivation(team, standings, match_number, scores=None):
+    """分析淘汰赛路径对球队战意的影响。
+
+    核心问题: 球队会不会因为R32对手强弱而"不想赢"?
+
+    仅对R3生效。比较:
+      - 赢球后的排名 → R32对手
+      - 输球/平球后的排名 → R32对手
+    如果更差排名对应更弱对手 → 标记"可能策略性放弃"。
+
+    Returns:
+      (adj_factor, note_string)
+      adj_factor: 1.0=无影响, <1=负面(可能不想赢), >1=正面(动力增强)
+      note_string: 人话说明, 无影响时为空
+    """
+    if match_number != 3:
+        return 1.0, ""
+
+    group = TEAMS.get(team, {}).get("group")
+    if not group:
+        return 1.0, ""
+
+    group_table = standings.get(group, [])
+    if len(group_table) < 4:
+        return 1.0, ""
+
+    # 球队当前排名和积分
+    team_pos = None
+    team_pts = 0
+    for i, row in enumerate(group_table):
+        if row["team"] == team:
+            team_pos = i
+            team_pts = row["pts"]
+            break
+    if team_pos is None:
+        return 1.0, ""
+
+    # Only evaluate if the team can realistically change position
+    # (top-2 or close to it)
+    if team_pos >= 3 and team_pts + 3 < group_table[1]["pts"]:
+        return 1.0, ""  # can't advance regardless
+
+    # Simulate: 赢球 → best possible position, 输球 → worst possible position
+    # For each scenario, what's the R32 opponent?
+
+    path_info = R32_PATH.get(group, {})
+    if not path_info:
+        return 1.0, ""
+
+    # Determine "better" and "worse" outcomes
+    # Win → move up at least 1 position
+    # Loss → may drop 1 position, but position 3 (index 2) is the last qualifying spot
+    # Position 4 means elimination, handled by classify_motivation
+    better_pos = max(0, team_pos - 1)  # win scenario
+    worse_pos = min(2, team_pos + 1)   # loss scenario: cap at position 3
+
+    if better_pos == worse_pos:
+        return 1.0, ""
+
+    better_spec = path_info.get(better_pos + 1)  # position is 1-indexed
+    worse_spec = path_info.get(worse_pos + 1)
+
+    # If neither spec is available, can't compare
+    if not better_spec and not worse_spec:
+        return 1.0, ""
+
+    # Resolve better position opponent (may be position 3 for teams currently 3rd)
+    if better_spec:
+        better_opp, better_strength, better_certain = _resolve_path_opponent(
+            better_spec[0], standings)
+    else:
+        better_opp, better_strength, better_certain = _get_third_place_path_strength(
+            team, group, standings, scores)
+
+    # Resolve worse position opponent (may be position 3 for teams currently 2nd)
+    if worse_spec:
+        worse_opp, worse_strength, worse_certain = _resolve_path_opponent(
+            worse_spec[0], standings)
+    else:
+        worse_opp, worse_strength, worse_certain = _get_third_place_path_strength(
+            team, group, standings, scores)
+
+    if better_opp is None or worse_opp is None:
+        return 1.0, ""
+
+    # Compare: is losing actually better?
+    strength_gap = better_strength - worse_strength
+    abs_gap = abs(strength_gap)
+    # positive gap = better position means harder opponent (bad incentive)
+    # negative gap = better position means easier opponent (good incentive)
+    confidence = (1 if better_certain else 0) + (1 if worse_certain else 0)
+    # 2 = both certain, 1 = one certain, 0 = both estimated
+
+    if abs_gap > 15 and confidence >= 1:
+        # Very large gap with some certainty → strong adjustment
+        if strength_gap > 0:
+            return 0.90, (f"淘汰赛路径: {better_pos+1}位→打{better_opp}"
+                          f"({better_strength:.0f}分,强), {worse_pos+1}位→打{worse_opp}"
+                          f"({worse_strength:.0f}分,弱), 可能策略性选择(对手差距≥15分)")
+        else:
+            return 1.05, (f"淘汰赛路径: {better_pos+1}位→打{better_opp}"
+                          f"({better_strength:.0f}分,弱), {worse_pos+1}位→打{worse_opp}"
+                          f"({worse_strength:.0f}分,强), 赢球动力极强(对手差距≥15分)")
+    elif abs_gap > 8 and confidence >= 2:
+        # Both paths certain, strong adjustment
+        if strength_gap > 0:
+            return 0.88, (f"淘汰赛路径: {better_pos+1}位→打{better_opp}"
+                          f"({better_strength:.0f}分,强), {worse_pos+1}位→打{worse_opp}"
+                          f"({worse_strength:.0f}分,弱), 可能策略性选择")
+        else:
+            return 1.06, (f"淘汰赛路径: {better_pos+1}位→打{better_opp}"
+                          f"({better_strength:.0f}分,弱), {worse_pos+1}位→打{worse_opp}"
+                          f"({worse_strength:.0f}分,强), 赢球动力极强")
+    elif abs_gap > 8 and confidence >= 1:
+        # Large gap with partial certainty
+        if strength_gap > 0:
+            return 0.92, (f"淘汰赛路径: {better_pos+1}位→打{better_opp}"
+                          f"({better_strength:.0f}分,强), {worse_pos+1}位→打{worse_opp}"
+                          f"({worse_strength:.0f}分,弱), 可能策略性选择(路径未锁定)")
+        else:
+            return 1.04, (f"淘汰赛路径: {better_pos+1}位→打{better_opp}"
+                          f"({better_strength:.0f}分,弱), {worse_pos+1}位→打{worse_opp}"
+                          f"({worse_strength:.0f}分,强), 赢球动力强(路径未锁定)")
+    elif abs_gap > 5:
+        # Moderate gap
+        if strength_gap > 0:
+            return 0.94, (f"淘汰赛路径: {better_pos+1}位→打{better_opp}"
+                          f"({better_strength:.0f}分), {worse_pos+1}位→打{worse_opp}"
+                          f"({worse_strength:.0f}分)")
+        else:
+            return 1.03, (f"淘汰赛路径: {better_pos+1}位→打{better_opp}"
+                          f"({better_strength:.0f}分), {worse_pos+1}位→打{worse_opp}"
+                          f"({worse_strength:.0f}分)")
+
+    return 1.0, ""
 
 
 # ═══════════════════════════════════════════════════════════
@@ -309,6 +593,12 @@ def get_match_adjustment(team1, team2, match_number, scores=None):
         elif mot == "CAN_CLINCH":
             adj *= 1.05  # 赢球锁定出线, 动力十足
             notes[note_key].append("赢球可锁定出线, 动力增强(+5%)")
+
+        # 淘汰赛路径分析 (R3 only, 比较R32对手强度)
+        bracket_adj, bracket_note = _classify_bracket_motivation(team, standings, match_number, scores)
+        if bracket_adj != 1.0:
+            adj *= bracket_adj
+            notes[note_key].append(bracket_note)
 
         # 伤停调整 (含阵容深度折扣)
         penalty, detail = get_absence_penalty(team)

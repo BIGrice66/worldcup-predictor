@@ -13,7 +13,9 @@
   result = ensemble_predict("法国", "塞内加尔", 1, model_probs=(0.80, 0.13, 0.07))
 """
 
+import json
 import math
+import os
 import re
 
 
@@ -181,9 +183,44 @@ def get_raw_odds(team1, team2, match_number):
     return None
 
 
+def _get_lottery_odds(team1, team2, match_number):
+    """Fallback: 从竞彩赔率数据库查询 (lottery_odds.json)。
+
+    Returns (home, draw, away) decimal odds or None.
+    """
+    try:
+        lot_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lottery_odds.json")
+        with open(lot_file, encoding='utf-8') as f:
+            lot_data = json.load(f)
+        odds_dict = lot_data.get("odds", {})
+        # Flatten grouped sections like "_R3_GroupJ"
+        all_odds = {}
+        for group, items in odds_dict.items():
+            if isinstance(items, dict):
+                all_odds.update(items)
+        key = f"{team1}_{team2}_{match_number}"
+        entry = all_odds.get(key)
+        if entry and all(entry.get(k) is not None for k in ("home", "draw", "away")):
+            return (float(entry["home"]), float(entry["draw"]), float(entry["away"]))
+        # Reverse lookup
+        rev_key = f"{team2}_{team1}_{match_number}"
+        entry = all_odds.get(rev_key)
+        if entry and all(entry.get(k) is not None for k in ("home", "draw", "away")):
+            h, d, a = float(entry["home"]), float(entry["draw"]), float(entry["away"])
+            return (a, d, h)
+    except Exception:
+        pass
+    return None
+
+
 def get_market_prior(team1, team2, match_number):
-    """获取市场隐含概率 (H, D, A), margin-adjusted. 无数据返回 None"""
+    """获取市场隐含概率 (H, D, A), margin-adjusted.
+
+    Bet365数据库优先 → 竞彩赔率回退 → 无数据返回 None。
+    """
     odds = get_raw_odds(team1, team2, match_number)
+    if odds is None:
+        odds = _get_lottery_odds(team1, team2, match_number)
     if odds is None:
         return None
     return implied_probabilities(*odds)

@@ -381,11 +381,9 @@ def _build_rationale(bet, delta, scores, adj1=1.0, adj2=1.0, ctx_notes=None):
         if team_key and ctx_notes.get(team_key):
             parts.append(f"⚠️ {ctx_notes[team_key][0]}" if ctx_notes[team_key] else "")
 
-    # 验证来源
-    if num_bm >= 2:
-        parts.append(f"多源验证({bm_names})")
-    else:
-        parts.append(f"仅{bm_names}单源验证")
+    # 验证来源 (具体名单已在表格验证行展示，这里不重复)
+    if num_bm < 2:
+        parts.append(f"仅{num_bm}家博彩")
 
     return "；".join([p for p in parts if p])
 
@@ -431,9 +429,16 @@ def format_recommendation(bet, index, category="main", stake=None):
         lines.append(f"| 模型概率 | {cal_prob:.1%} |")
     lines.append(f"| 市场隐含 | {bet['market_prob']:.1%} |")
     lines.append(f"| **Edge(校准后)** | **{bet['edge']:+.1%}** |")
-    lines.append(f"| 最佳赔率 | {bet['best_odds']:.2f} |")
-    lines.append(f"| 预期回报 (EV) | {bet['EV']:+.1%} |")
-    lines.append(f"| Kelly | {bet['kelly']:.0%} |")
+    lines.append(f"| 最佳赔率(国际) | {bet['best_odds']:.2f} |")
+
+    # 竞彩赔率 (实际投注价)
+    if bet.get("lottery_odds"):
+        lines.append(f"| 竞彩赔率 | {bet['lottery_odds']:.2f} |")
+        lines.append(f"| EV (竞彩) | {bet['lottery_EV']:+.1%} |")
+        lines.append(f"| Kelly (竞彩) | {bet['lottery_kelly']:.0%} |")
+    else:
+        lines.append(f"| 预期回报 (EV) | {bet['EV']:+.1%} |")
+        lines.append(f"| Kelly | {bet['kelly']:.0%} |")
 
     if stake:
         lines.append(f"| 建议投注 | {stake:.0f} 元 |")
@@ -460,7 +465,7 @@ def format_recommendation(bet, index, category="main", stake=None):
 
 def recommend(matches_list, budget=None, edge_threshold=DEFAULT_EDGE_THRESHOLD,
               kelly_fraction=DEFAULT_KELLY_FRACTION, external_odds_map=None,
-              odds_fetcher=None, auto_log=True):
+              odds_fetcher=None, auto_log=True, lottery_odds=None):
     """主推荐引擎
 
     Args:
@@ -531,7 +536,21 @@ def recommend(matches_list, budget=None, edge_threshold=DEFAULT_EDGE_THRESHOLD,
 
         for bet in bets:
             bet["rationale"] = _build_rationale(bet, delta, scores, adj1, adj2, ctx_notes)
-            bet["context"] = ctx_notes  # 附加背景信息
+            bet["context"] = ctx_notes
+
+        # 附加竞彩赔率 (实际投注渠道, 用于算回报)
+        if lottery_odds:
+            for bet in bets:
+                lo = lottery_odds.get((team1, team2, mn))
+                if lo:
+                    lo_odds = lo.get(bet["outcome"])
+                    if lo_odds and lo_odds > 1.0:
+                        bet["lottery_odds"] = lo_odds
+                        cal_prob = bet["model_prob"]
+                        bet["lottery_EV"] = cal_prob * (lo_odds - 1) - (1 - cal_prob)
+                        b = lo_odds - 1
+                        lo_k = (cal_prob * lo_odds - 1) / b if b > 0 else 0
+                        bet["lottery_kelly"] = max(0.0, min(1.0, lo_k))
 
         all_value_bets.extend(bets)
 
@@ -918,86 +937,64 @@ def build_external_odds(team1, team2, match_number,
 # ═══════════════════════════════════════════════════════════
 
 if __name__ == "__main__":
-    # 2026-06-22: R2 I-L组 (周一+周二) + R3 A-C组 (周三) 共14场
+    # 2026-06-24: R3 A/B/C/D/E/F组 (6/25-26踢)
+    # K/L组R2已完赛(除哥伦比亚vs刚果金进行中外)
     today_matches = [
-        # === 周一 R2: J组+I组 ===
-        ("阿根廷", "奥地利", 2),
-        ("法国", "伊拉克", 2),
-        ("挪威", "塞内加尔", 2),
-        ("约旦", "阿尔及利亚", 2),
-        # === 周二 R2: K组+L组 ===
-        ("葡萄牙", "乌兹别克", 2),
-        ("英格兰", "加纳", 2),
-        ("巴拿马", "克罗地亚", 2),
-        ("哥伦比亚", "刚果金", 2),
-        # === 周三 R3: B组+C组+A组 ===
-        ("瑞士", "加拿大", 3),
-        ("波黑", "卡塔尔", 3),
-        ("苏格兰", "巴西", 3),
-        ("摩洛哥", "海地", 3),
+        # === R3 A组 (6/25) ===
         ("南非", "韩国", 3),
         ("捷克", "墨西哥", 3),
+        # === R3 B组 (6/25) ===
+        ("瑞士", "加拿大", 3),
+        ("波黑", "卡塔尔", 3),
+        # === R3 C组 (6/25) ===
+        ("苏格兰", "巴西", 3),
+        ("摩洛哥", "海地", 3),
+        # === R3 D组 (6/26) ===
+        ("巴拉圭", "澳大利亚", 3),
+        ("土耳其", "美国", 3),
+        # === R3 E组 (6/26) ===
+        ("厄瓜多尔", "德国", 3),
+        ("库拉索", "科特迪瓦", 3),
+        # === R3 F组 (6/26) ===
+        ("突尼斯", "荷兰", 3),
+        ("日本", "瑞典", 3),
     ]
 
     fetcher = OddsFetcher()
     external = fetcher.fetch_batch(today_matches)
 
-    # 手动赔率仅作为API未覆盖场次的回退 (不覆盖API数据)
-    manual_fallback = {
-        # 竞彩已开售但API可能未覆盖的场次
-        ("阿根廷", "奥地利", 2): [
-            {"bookmaker": "竞彩(回退)", "home": 1.32, "draw": 4.17, "away": 7.60},
-        ],
-        ("挪威", "塞内加尔", 2): [
-            {"bookmaker": "竞彩(回退)", "home": 1.88, "draw": 3.44, "away": 3.26},
-        ],
-        ("约旦", "阿尔及利亚", 2): [
-            {"bookmaker": "竞彩(回退)", "home": 6.10, "draw": 4.00, "away": 1.40},
-        ],
-        ("巴拿马", "克罗地亚", 2): [
-            {"bookmaker": "竞彩(回退)", "home": 6.38, "draw": 3.95, "away": 1.39},
-        ],
-        ("哥伦比亚", "刚果金", 2): [
-            {"bookmaker": "竞彩(回退)", "home": 1.36, "draw": 3.85, "away": 7.50},
-        ],
-        ("瑞士", "加拿大", 3): [
-            {"bookmaker": "竞彩(回退)", "home": 2.30, "draw": 2.62, "away": 3.20},
-        ],
-        ("波黑", "卡塔尔", 3): [
-            {"bookmaker": "竞彩(回退)", "home": 1.38, "draw": 4.45, "away": 5.55},
-        ],
-        ("苏格兰", "巴西", 3): [
-            {"bookmaker": "竞彩(回退)", "home": 7.85, "draw": 4.80, "away": 1.26},
-        ],
-        ("南非", "韩国", 3): [
-            {"bookmaker": "竞彩(回退)", "home": 4.65, "draw": 3.28, "away": 1.64},
-        ],
-        ("捷克", "墨西哥", 3): [
-            {"bookmaker": "竞彩(回退)", "home": 3.35, "draw": 3.25, "away": 1.91},
-        ],
-    }
+    # === 竞彩赔率 (用户提供, 仅作投注参考, 不参与edge计算) ===
+    lottery_file = os.path.join(os.path.dirname(__file__), 'lottery_odds.json')
+    lottery_odds = {}
+    if os.path.exists(lottery_file):
+        with open(lottery_file, 'r', encoding='utf-8') as f:
+            lottery_data = json.load(f)
+        for key_str, odds in lottery_data.get('odds', {}).items():
+            t1, t2, rnd_str = key_str.split('_')
+            key = (t1, t2, int(rnd_str))
+            lottery_odds[key] = {"home": odds["home"], "draw": odds["draw"], "away": odds["away"]}
+        print(f"[注] 竞彩赔率加载: {len(lottery_odds)} 场 (更新于 {lottery_data.get('updated', '?')})")
 
-    # 仅对API未覆盖的场次使用手动回退
-    if external:
-        for key, odds in manual_fallback.items():
-            if key not in external:
-                external[key] = odds
-        api_count = sum(1 for v in external.values() if v and any(b.get('bookmaker', '') != '竞彩(回退)' for b in v))
-        print(f"[注] API覆盖: {api_count}/{len(today_matches)} 场, 手动回退: {len(external) - sum(1 for k in external if k in [mk for mk in manual_fallback])}")
-    else:
-        print("[注] API不可用, 全部使用手动赔率回退\n")
-        external = dict(manual_fallback)
+    # API未覆盖的场次用竞彩赔率兜底 (标注)
+    for key in today_matches:
+        if (not external or key not in external) and key in lottery_odds:
+            lo = lottery_odds[key]
+            external[key] = [{"bookmaker": "竞彩(兜底)", "home": lo["home"],
+                               "draw": lo["draw"], "away": lo["away"]}]
+
+    if not external:
+        print("[注] 无任何赔率来源, 无法推荐\n")
+        exit(1)
 
     # 标记无胜平负赔率的场次 (让球盘场次)
     # 法国vs伊拉克: 让三球, 葡萄牙vs乌兹别克: 让两球, 英格兰vs加纳: 让两球, 摩洛哥vs海地: 让两球
-    no_h2h_matches = {("法国", "伊拉克", 2), ("葡萄牙", "乌兹别克", 2),
-                      ("英格兰", "加纳", 2), ("摩洛哥", "海地", 3)}
+    no_h2h_matches = {("葡萄牙", "乌兹别克", 2), ("英格兰", "加纳", 2), ("摩洛哥", "海地", 3)}
     for key in no_h2h_matches:
         if key not in external:
             external[key] = None
 
     result = recommend(today_matches, budget=100, external_odds_map=external,
-                       odds_fetcher=fetcher)
+                       odds_fetcher=fetcher, lottery_odds=lottery_odds)
     print(result["formatted"])
 
     print("\n" + "=" * 80)

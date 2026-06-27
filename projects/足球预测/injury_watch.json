@@ -1,34 +1,35 @@
 {
-  "_updated": "2026-06-22",
-  "_sources": ["Yahoo Sports", "Sporting News", "BSS News", "OneFootball", "懂球帝", "ESPN", "China.org.cn", "央视"],
+  "_updated": "2026-06-27",
+  "_sources": ["Yahoo Sports", "Sporting News", "BSS News", "OneFootball", "懂球帝", "ESPN", "China.org.cn", "央视", "直播吧", "日刊体育", "SkySports", "Mirror", "星岛日报", "凤凰网"],
   "比利时": [
-    {"player": "Jérémy Doku", "status": "illness", "importance": "core", "source": "Yahoo Sports/BSS News"},
-    {"player": "Zeno Debast", "status": "thigh injury", "importance": "starter", "source": "Yahoo Sports"},
-    {"player": "Charles De Ketelaere", "status": "fitness doubt", "importance": "starter", "source": "Yahoo Sports"}
+    {"player": "Jérémy Doku", "status": "illness, 已恢复(R3出场)", "importance": "core", "source": "Yahoo Sports/BSS News"}
   ],
   "伊朗": [
-    {"player": "Alireza Jahanbakhsh", "status": "muscular injury", "importance": "core", "source": "Yahoo Sports"},
-    {"player": "Saman Ghoddos", "status": "ankle knock", "importance": "starter", "source": "Yahoo Sports"}
+    {"player": "Alireza Jahanbakhsh", "status": "muscular injury, R3未出场", "importance": "core", "source": "Yahoo Sports"},
+    {"player": "Saman Ghoddos", "status": "ankle knock, R3替补出场", "importance": "starter", "source": "Yahoo Sports"}
   ],
   "乌拉圭": [
-    {"player": "Ronald Araújo", "status": "calf injury", "importance": "core", "source": "Sporting News"},
-    {"player": "De Arrascaeta", "status": "injury", "importance": "starter", "source": "Sporting News"}
+    {"player": "Ronald Araújo", "status": "calf injury, R3未出场", "importance": "core", "source": "Sporting News"},
+    {"player": "Manuel Ugarte", "status": "膝伤, 对西班牙被迫下场, 程度待确认", "importance": "core", "source": "Mirror/SkySports"},
+    {"player": "Fernando Muslera", "status": "对西班牙失误后要求被换下", "importance": "starter", "source": "Mirror"}
   ],
   "西班牙": [
+    {"player": "Yeremi Pino", "status": "疑似锁骨骨折, 大概率告别本届", "importance": "core", "source": "星岛日报/2026-06-27"},
+    {"player": "Nico Williams", "status": "大腿肌肉拉伤, 恢复不乐观, 可能告别本届", "importance": "core", "source": "星岛日报/2026-06-27"},
     {"player": "Víctor Muñoz", "status": "injury", "importance": "rotation", "source": "Web搜索"}
   ],
   "沙特": [
     {"player": "Al-Aqidi", "status": "doubtful", "importance": "starter", "source": "Web搜索"}
   ],
   "日本": [
-    {"player": "Takefusa Kubo", "status": "knee injury, 缺席突尼斯战, 淘汰赛待定", "importance": "core", "source": "HK01/Chosun/Chosun确认"},
+    {"player": "Takefusa Kubo", "status": "left knee injury, 伤情恢复不理想, 或缺席16强对巴西", "importance": "core", "source": "日本足协官方/日刊体育/直播吧"},
     {"player": "Kaoru Mitoma", "status": "hamstring撕裂, 赛前OUT", "importance": "core", "source": "HK01/SportingNews"},
     {"player": "Takumi Minamino", "status": "ACL撕裂, 赛前OUT", "importance": "core", "source": "HK01/SportingNews"},
     {"player": "Wataru Endo", "status": "knee injury, 赛前OUT", "importance": "core", "source": "HK01/SportingNews"}
   ],
   "巴西": [
-    {"player": "Raphinha", "status": "hamstring injury, 缺阵小组赛末轮", "importance": "core", "source": "CBF官方确认/ESPN"},
-    {"player": "Neymar", "status": "calf injury, 确认缺席小组赛", "importance": "core", "source": "Vietnam.vn/CBF"},
+    {"player": "Raphinha", "status": "hamstring injury, 确认无缘16强对日本", "importance": "core", "source": "CBF官方确认/ESPN"},
+    {"player": "Neymar", "status": "calf injury, R3已替补复出登场", "importance": "core", "source": "Vietnam.vn/CBF"},
     {"player": "Rodrygo", "status": "ACL+半月板撕裂, OUT", "importance": "core", "source": "SportingNews"},
     {"player": "Éder Militão", "status": "hamstring撕裂术后, OUT", "importance": "core", "source": "SportingNews"},
     {"player": "Estêvão", "status": "hamstring撕裂, OUT", "importance": "starter", "source": "SportingNews"},
@@ -41,16 +42,18 @@
     {"player": "Marc-André ter Stegen", "status": "torn thigh muscle, OUT", "importance": "core", "source": "SportingNews"}
   ],
   "阿根廷": [
-    {"player": "Gonzalo Montiel", "status": "hamstring injury, 缺阵奥地利", "importance": "starter", "source": "OneFootball/SportsMole"},
-    {"player": "Julián Álvarez", "status": "ankle injury, 恢复训练中, 可能替补", "importance": "core", "source": "SportsMole"},
-    {"player": "Leonardo Balerdi", "status": "赛前退出, 由Senesi替换", "importance": "rotation", "source": "SportsMole"}
+    {"player": "Gonzalo Montiel", "status": "hamstring injury, R3缺阵约旦", "importance": "starter", "source": "OneFootball/SportsMole"},
+    {"player": "Julián Álvarez", "status": "ankle injury, 恢复训练中, 可替补", "importance": "core", "source": "SportsMole"},
+    {"player": "Leonardo Balerdi", "status": "赛前退出, 由Senesi替换", "importance": "rotation", "source": "SportsMole"},
+    {"player": "Lionel Messi", "status": "无伤病, R3轮休不首发, 淘汰赛正常", "importance": "core", "source": "Emirates247/2026-06-27"}
   ],
   "奥地利": [
     {"player": "Stefan Posch", "status": "颌骨骨折, 缺阵阿根廷", "importance": "starter", "source": "OneFootball/Flashscore"},
     {"player": "Christoph Baumgartner", "status": "大腿伤, OUT", "importance": "core", "source": "OneFootball/Flashscore/CNA"}
   ],
   "法国": [
-    {"player": "Aurélien Tchouaméni", "status": "轻微身体不适, 缺阵伊拉克, 无大碍", "importance": "starter", "source": "OneFootball/RMC"}
+    {"player": "Aurélien Tchouaméni", "status": "轻微身体不适, 已恢复", "importance": "starter", "source": "OneFootball/RMC"},
+    {"player": "Kylian Mbappé", "status": "脚踝轻微挫伤, 正常劳损无大碍", "importance": "core", "source": "2026-06-27多源"}
   ],
   "新西兰": [
     {"player": "Matthew Garbett", "status": "hamstring, 赛事OUT, Rogerson替换", "importance": "starter", "source": "Yahoo Sports"}
@@ -61,10 +64,33 @@
     {"player": "Stephen Eustáquio", "status": "伤疑, 6/22缺席训练", "importance": "core", "source": "FieldLevelMedia"},
     {"player": "Marcelo Flores", "status": "ACL, 赛前OUT", "importance": "starter", "source": "SportingNews"}
   ],
+  "塞内加尔": [
+    {"player": "Édouard Mendy", "status": "left knee injury (MCL suspected), R3已出场", "importance": "core", "source": "塞内加尔官方/ESPN/直播吧"}
+  ],
+  "科特迪瓦": [
+    {"player": "Wilfried Singo", "status": "injury, 缺席库拉索战(R3)", "importance": "starter", "source": "科特迪瓦官方/直播吧"}
+  ],
+  "英格兰": [
+    {"player": "Reece James", "status": "腿筋拉伤, 缺席对巴拿马(R3), 争取32强复出", "importance": "core", "source": "SkySports/直播吧/2026-06-27"},
+    {"player": "Bukayo Saka", "status": "Achilles已完全康复, 可首发", "importance": "core", "source": "ESPN/FieldLevelMedia/BSS/2026-06-27"},
+    {"player": "Declan Rice", "status": "轻伤已恢复可出战, 但身背一黄需注意", "importance": "core", "source": "2026-06-27多源"},
+    {"player": "Elliot Anderson", "status": "已恢复训练可出战", "importance": "rotation", "source": "2026-06-27多源"}
+  ],
   "荷兰": [
     {"player": "Xavi Simons", "status": "ACL撕裂, 赛前OUT", "importance": "core", "source": "SportingNews"},
     {"player": "Jurriën Timber", "status": "groin strain, 赛前OUT", "importance": "core", "source": "SportingNews/ESPN"},
     {"player": "Jerdy Schouten", "status": "ACL撕裂, 赛前OUT", "importance": "core", "source": "SportingNews"},
     {"player": "Matthijs de Ligt", "status": "back injury/surgery, 赛前OUT", "importance": "core", "source": "SportingNews"}
+  ],
+  "埃及": [
+    {"player": "Mohamed Salah", "status": "左大腿不适, 对伊朗57分钟被换下冰敷, 教练称不严重", "importance": "core", "source": "SkySports/BSS/LokmatTimes/2026-06-27"},
+    {"player": "Ahmed Fatouh", "status": "左后卫受伤, 待评估", "importance": "starter", "source": "BSS/2026-06-27"}
+  ],
+  "澳大利亚": [
+    {"player": "Mathew Leckie", "status": "hamstring, 确认告别剩余赛事", "importance": "core", "source": "BSS/a-sports/2026-06-27"},
+    {"player": "Jacob Italiano", "status": "groin, 确认告别剩余赛事", "importance": "rotation", "source": "BSS/a-sports/2026-06-27"}
+  ],
+  "瑞典": [
+    {"player": "Isak Hien", "status": "大腿后侧拉伤, 正式退出本届世界杯", "importance": "core", "source": "Mirror/2026-06-27"}
   ]
 }
