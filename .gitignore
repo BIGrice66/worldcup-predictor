@@ -18,6 +18,12 @@ betting_log.json
 betting_log.json.*
 team_news.json
 
+# Claude Code internal config
+.claude/
+
+# Temp files
+tmp_*.png
+
 # OS files
 Thumbs.db
 .DS_Store
