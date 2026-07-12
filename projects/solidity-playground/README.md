@@ -1,184 +1,165 @@
-# ToldYouSo — 链上判断力声誉系统
+# ToldYouSo V1.2 — 链上判断力声誉系统
 
-虎扑式链上预测 + 段位升级 + 社区投票，部署在 Monad Testnet。
+Web3 夏令营 Week 1 作业提交。所有步骤已在 Monad Testnet 完成并验证。
 
-## 版本演进
+---
 
-| 版本 | 合约 | 状态 | 地址 | 核心特性 |
-|------|------|------|------|----------|
-| V1.0 | `ToldYouSo.sol` | 已部署 | `0x92E03E...98e4d` | 9级勋章、owner结算、社区隔离 |
-| V1.1 | `ToldYouSo_v1_1.sol` | 已部署 | `0x3697A00...DF112` | 社区投票替代AI评分、质疑窗口、争议机制 |
-| **V1.2** | `ToldYouSo_v1_2.sol` | **已部署** | **`0x78806ACC40a3930bb4d8F35Bf7a6C1A8C51710FF`** | XP段位系统、加权投票、衰减机制、灵魂绑定NFT |
+## 1. 编译合约
 
-## V1.2 部署信息
+使用 Remix IDE 编译 `contracts/ToldYouSo_v1_2.sol`。
+
+编译器配置：
+- Solidity 版本：`0.8.28`
+- Advanced Configurations → 勾选 **Optimizer**（runs: 200）
+- JSON 配置添加 `"viaIR": true`（合约较大，需 IR 编译管道）
+
+编译结果：0 warning，bytecode 7461 bytes，22 个 ABI 函数。
+
+也支持 Hardhat 命令行编译：
+```bash
+npx hardhat compile
+```
+
+## 2. 课程专用钱包连接部署环境
 
 | 字段 | 值 |
 |------|-----|
-| 网络 | Monad Testnet (Chain ID 10143) |
+| 钱包地址 | `0xC0B532ecBE5C62cd8f0D782cF2E6aAa0B1207CC8` |
+| 钱包类型 | MetaMask（Firefox 独立 Profile 课程专用钱包） |
+| 连接方式 | Remix Deploy & Run → ENVIRONMENT → **Injected Provider - MetaMask** |
+
+⚠️ 最容易出错的点：Remix 默认 ENVIRONMENT 是 Remix VM（本地模拟链），必须手动切到 Injected Provider 才能部署到 Monad Testnet。
+
+## 3. 部署到 Monad Testnet
+
+**部署信息：**
+
+| 字段 | 值 |
+|------|-----|
+| 网络 | Monad Testnet |
+| Chain ID | 10143 |
+| RPC | `https://testnet-rpc.monad.xyz` |
 | 合约地址 | `0x78806ACC40a3930bb4d8F35Bf7a6C1A8C51710FF` |
 | 部署交易 | `0x6c9e606c9a77dde1bcc6702a372067024c016ffb8205ca74d44bd8501d4da48a` |
-| 区块 | #44003673 |
-| 部署者 | `0xC0B532ecBE5C62cd8f0D782cF2E6aAa0B1207CC8` |
-| 浏览器 | https://testnet.monadvision.com/address/0x78806ACC40a3930bb4d8F35Bf7a6C1A8C51710FF |
+| 区块高度 | #44003673 |
 
-## V1.2 合约做了什么
+部署方式：Remix 点击 Deploy → MetaMask 弹窗确认 → 等待链上确认。
+也可用脚本部署：`ADMIN_KEY=私钥 node scripts/deploy-v1_2.mjs`
 
-一个**多社区链上预测 + XP升级 + 加权投票**系统。核心理念：不做 Polymarket 那种对赌市场，而是做**判断力声誉**——你预测得准不准、理由好不好，构成你的链上信用。
+## 4. 合约地址和部署交易 Hash
+
+```
+合约地址: 0x78806ACC40a3930bb4d8F35Bf7a6C1A8C51710FF
+交易 Hash: 0x6c9e606c9a77dde1bcc6702a372067024c016ffb8205ca74d44bd8501d4da48a
+区块浏览器: https://testnet.monadvision.com/address/0x78806ACC40a3930bb4d8F35Bf7a6C1A8C51710FF
+```
+
+## 5. Read Function 调用
+
+以下 read 调用已通过验证（免费，无需 Gas）：
+
+| 函数 | 调用 | 返回值 |
+|------|------|--------|
+| `owner()` | 查询合约 Owner | `0xC0B5...7CC8` |
+| `communityCount()` | 查询已注册社区数 | `1`（测试社区） |
+| `getLevel(1, 钱包地址)` | 查询段位 | `1`（新秀） |
+| `levelName(1)` | 查询段位中文名 | `"新秀"` |
+| `getPredictionCount()` | 查询预测总数 | `≥1` |
+| `getPendingResolutions()` | 查询待结算列表 | `[]`（已全部结算） |
+| `getUser(1, 钱包地址)` | 查询用户完整数据 | XP、今日预测数等 |
+| `getPrediction(0)` | 查询第 0 号预测详情 | 完整 Prediction 结构体 |
+
+调用方式：Remix Deploy & Run 面板直接点击按钮，或前端页面自动读取。
+
+## 6. Write Function 调用
+
+已完成的完整交互链路（每步均发送交易并确认）：
+
+```
+1. registerCommunity("测试社区", 0xC0B532ecBE5C62cd8f0D782cF2E6aAa0B1207CC8)
+   → 注册第一个社区，社区ID=1
+   → Tx: 0x5330e14731c44a14d4a9a46ed3b24deafb3fa29570299f63ac47b4da02438278
+
+2. predict(1, "阿根廷vs巴西谁会赢?", 截止时间戳, 0, "理由是阿根廷近期状态更好阵容完整且梅西状态火热")
+   → 发布预测，附带 0.1 MON 防刷押金
+
+3. voteReason(0, true)
+   → 给预测#0的理由投票（true=理由好）
+
+4. resolve(0, 正确选项, true)
+   → 社区管理员结算预测，触发 XP 计算
+
+5. getLevel(1, 钱包地址)
+   → 验证 XP 结算结果 → 105 XP ✅
+```
+
+前 3 步还做了第二次完整链路测试，确认 XP 累加正确。
+
+## 7. README（本文档）
+
+---
+
+## 合约概述
+
+**ToldYouSo** 是一个多社区链上判断力声誉系统。核心理念：不做 Polymarket 对赌市场，而是建立**链上信用**——你预测得准不准、理由好不好，构成可验证的判断力声誉。
 
 ### 核心机制
 
-**预测**：用户选二元结果（0/1），附带 ≥20 字理由，押 0.1 MON（≈¥0.018，纯防刷）
+**段位系统（6 级）**
 
-```
-predict(社区ID, "阿根廷vs巴西谁会赢?", 截止时间戳, 0或1, "理由是...")
-```
-
-**段位系统**（6级，类斐波那契权重）：
-
-| 等级 | 名称 | XP门槛 | 每日预测上限 | 投票权重 |
-|------|------|--------|-------------|---------|
-| Lv1 | 新秀 | 0 | 3 | 1x |
-| Lv2 | 活跃 | 500 | 5 | 2x |
-| Lv3 | 资深 | 1,500 | 10 | 3x |
-| Lv4 | 专家 | 5,000 | 20 | 5x |
+| 等级 | 名称 | XP 门槛 | 每日预测上限 | 投票权重 |
+|------|------|---------|-------------|---------|
+| Lv1 | 新秀 | 0 | 3 次 | 1x |
+| Lv2 | 活跃 | 500 | 5 次 | 2x |
+| Lv3 | 资深 | 1,500 | 10 次 | 3x |
+| Lv4 | 专家 | 5,000 | 20 次 | 5x |
 | Lv5 | 大师 | 15,000 | 无限 | 8x |
 | Lv6 | 传奇 | 50,000 | 无限 | 13x |
 
-**XP 结算**（由社区管理员 `resolve` 触发）：
+**XP 结算公式**
 
-| 结果 | 理由质量 | XP奖励 |
-|------|---------|--------|
+| 结果 | 理由质量 | XP |
+|------|---------|-----|
 | 正确 | 好理由 | +100 |
 | 正确 | 烂理由 | +30 |
 | 错误 | 好理由 | +20 |
 | 错误 | 烂理由 | 0 |
+| 每投票者 | - | +2 |
 
-额外：每有一个投票参与者，预测者 +2 XP。
+**额外机制**：30 天不活跃每天 XP -10% 衰减、高段位用户投票权重更高、Lv5+ 可自定义灵魂绑定勋章 URI。
 
-**衰减机制**：超过 30 天不活跃，每天 XP -10%（防僵尸号）。
-
-**加权投票**：高段位用户的投票权重更高（Lv6 一票抵 13 票），投票给预测者 +5 XP。
-
-**灵魂绑定资产**：Lv5+ 可自定义勋章 URI，`getNFTData()` 返回默认或自定义 URI。
-
-## 如何部署
-
-### 方式一：Remix（推荐，最直观）
-
-1. 打开 [Remix IDE](https://remix.ethereum.org)
-2. 加载 `contracts/ToldYouSo_v1_2.sol`
-3. **Compiler 设置**：Advanced Configurations → 勾选 Optimizer，JSON 配置加 `"viaIR": true`
-4. 编译通过（绿色勾）
-5. **Deploy & Run 面板** → ENVIRONMENT 选 **"Injected Provider - MetaMask"**（最容易出错：默认是 Remix VM）
-6. 确认 MetaMask 已切到 Monad Testnet，Account 是目标钱包
-7. 点 **Deploy** → MetaMask 弹窗确认
-
-### 方式二：Hardhat + ethers.js 脚本
-
-```bash
-# 编译
-npx hardhat compile
-
-# 设置私钥环境变量
-export ADMIN_KEY=你的钱包私钥
-
-# 部署
-node scripts/deploy-v1_2.mjs
-```
-
-脚本自动从 `artifacts/contracts/ToldYouSo_v1_2.sol/ToldYouSo.json` 读取 bytecode + ABI。
-
-### 方式三：已有合约 At Address 回绑
-
-Remix 的 **At Address** 按钮直接输入已有合约地址即可回绑交互。
-
-## 如何交互
-
-### Read Functions（免费，无需 Gas）
-
-```javascript
-// 查段位
-contract.getLevel(社区ID, 用户地址)       // → uint8 (1-6)
-
-// 查段位中文名
-contract.levelName(等级数字)               // → "新秀"/"活跃"/"资深"/"专家"/"大师"/"传奇"
-
-// 查用户完整数据
-contract.getUser(社区ID, 用户地址)         // → {xp, predictionsToday, lastPredDay, lastActive, totalWon, customURI}
-
-// 查预测详情
-contract.getPrediction(预测ID)             // → 完整 Prediction 结构体
-
-// 查预测总数
-contract.getPredictionCount()              // → uint256
-
-// 查待结算列表（AI Admin 用）
-contract.getPendingResolutions()           // → uint256[]
-
-// 查社区数
-contract.communityCount()                  // → uint256
-
-// 查NFT元数据
-contract.getNFTData(社区ID, 用户地址)      // → (level, totalWon, uri)
-```
-
-### Write Functions（需 Gas + MetaMask 签名）
-
-```javascript
-// 1. Owner 注册社区
-contract.registerCommunity("社区名", 管理员地址)
-
-// 2. 发布预测（附带 0.1 MON）
-contract.predict(社区ID, "问题标题", 截止时间戳, 0或1, "≥20字的理由...", {value: ethers.parseEther("0.1")})
-
-// 3. 投票（无费用，纯权重）
-contract.voteReason(预测ID, true/false)    // true=理由好, false=理由烂
-
-// 4. 社区管理员结算
-contract.resolve(预测ID, 正确选项0或1, 理由是否好)
-
-// 5. Lv5+ 自定义勋章URI
-contract.setCustomURI(社区ID, "ipfs://your-metadata")
-```
-
-### 已验证交互链路
-
-以下交互已在 Monad Testnet 上完成验证：
+## 文件结构
 
 ```
-registerCommunity("测试社区", 0xC0B...07CC8)
-  → predict(1, "阿根廷vs巴西谁会赢?", 未来时间戳, 0, "理由是阿根廷近期状态更好...")
-  → voteReason(0, true)
-  → resolve(0, 正确选项, true)
-  → getLevel(1, 0xC0B...07CC8) → 105 XP ✅
+contracts/
+  ToldYouSo.sol           # V1.0（9级勋章）
+  ToldYouSo_v1_1.sol      # V1.1（社区投票+质疑窗口）
+  ToldYouSo_v1_2.sol      # V1.2 当前主力（XP段位+加权投票+衰减+NFT）
+  BettingPool.sol          # 学习期练习合约
+  MessageBoard.sol         # 学习期练习合约
+  lessons/                 # 学习笔记（Counter/Wallet/Bet + Python 对照）
+scripts/
+  deploy-v1_2.mjs          # V1.2 部署脚本（ethers.js v6）
+  test-contract.mjs        # 快速验证脚本
+  ai-admin.mjs             # AI 自动结算器（DeepSeek API）
+frontend/
+  index.html               # 前端页面（连接MetaMask + 预测列表 + 投票）
+  server.js                # 静态服务器
+test/
+  BettingPool.test.js      # 单元测试
 ```
 
-## 前端
-
-`frontend/index.html` — 纯静态页面，ethers.js v6 连接合约。
-
-```bash
-cd frontend
-node server.js     # 启动在 http://localhost:8080
-```
-
-功能：
-- 连接 MetaMask → 显示 XP/等级/勋章
-- 发布预测（0.1 MON）
-- 预测列表（含状态标签：进行中/预测正确/预测错误）
-- 投票（理由好/烂）
-
-## 开发
+## 构建
 
 ```bash
 npm install
-npx hardhat compile    # 编译全部合约
-npx hardhat test       # 运行测试
+npx hardhat compile
+npx hardhat test
 ```
 
 ## 已知踩坑
 
-- **ENVIRONMENT 默认 Remix VM**：部署前必须切到 Injected Provider，否则部署到本地而不是 Monad
-- **VALUE 残留**：Remix Deploy & Run 面板的 VALUE 字段在非 payable 函数调用时会残留，导致 revert。调用 read/write 前确认 VALUE=0
-- **viaIR**：V1.2 合约较大（7461 bytes），需开启 IR 编译管道才能通过编译
-- **eth_getLogs 限制**：Monad Testnet RPC 限制 100 块范围，链上排查需用 `eth_getCode` + 二分查找
+- Remix ENVIRONMENT 默认 Remix VM，不切 Injected Provider 部署不到 Monad
+- Remix VALUE 字段在调用非 payable 函数时残留上次的值，导致 revert
+- ViaIR 编译管道必须开启，否则合约太大超过 size limit
+- Monad Testnet RPC `eth_getLogs` 限 100 块范围
