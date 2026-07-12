@@ -293,7 +293,61 @@ Solidity 0.8+ 内置溢出检查，老版本需要用 SafeMath。
 
 ---
 
-## 十五、Web3 安全防护清单
+## 十五、Remix 实操踩坑（Week 1 实战）
+
+### ENVIRONMENT 陷阱
+Remix Deploy & Run 面板 ENVIRONMENT 默认 **Remix VM**（本地模拟链）。部署到 Monad 必须手工切到 **Injected Provider - MetaMask**。不看这里直接 deploy，合约在本地虚拟链上，Monad 上找不到。这是 Week 1 最高频错误。
+
+### VALUE 残留
+上次调 payable 函数（如 predict）时填了 VALUE=0.1 MON，再调 read/view 函数时 VALUE 字段没清零。MetaMask 弹窗里 ETH value ≠ 0，但目标函数不是 payable → revert。调非 payable 函数前检查 VALUE=0。
+
+### At Address 回绑
+合约部署后关了 Remix，重开不用重新部署。在 Deploy & Run 的 **At Address** 输入框粘贴合约地址，Remix 直接回绑交互。配合 Injected Provider 最稳。
+
+### 编译
+V1.2 合约 7461 bytes，超过了标准 size limit。必须 Advanced Configurations → 勾选 Optimizer + viaIR 编译管道。
+
+---
+
+## 十六、合约部署完整流程
+
+1. Remix 加载 .sol → 编译器设置（Optimizer + viaIR）→ 编译通过
+2. Deploy & Run → ENVIRONMENT = Injected Provider - MetaMask
+3. 确认 MetaMask 网络 = Monad Testnet，Account = 课程钱包
+4. 点 Deploy → MetaMask 弹窗确认 → 等链上确认
+5. 复制 Deployment Tx Hash + 合约地址 → 浏览器验证
+
+---
+
+## 十七、Monad Testnet 实战笔记
+
+- RPC: `https://testnet-rpc.monad.xyz`，Chain ID 10143
+- 浏览器: https://testnet.monadvision.com
+- Gas 极低：部署 7461 bytes 合约 ~0.23 MON
+- Block time 快：交易确认 2-5 秒
+- eth_getLogs 限制 100 块范围（排查用 eth_getCode + 二分查找代替）
+- 浏览器 API 被 Cloudflare 挡（curl 不方便，用 RPC 直接查）
+
+---
+
+## 十八、AI + Web3 集成模式（Week 1 最终产出）
+
+### 架构
+用户发预测 → deadline 过 → GitHub Actions 每10分钟 → DeepSeek API 判定 → resolve() 上链
+
+### 关键点
+- AI 判定是完全链下的（调 DeepSeek），结果通过社区管理员的身份写回链上
+- 合约不依赖 AI——它只是暴露 resolve() 函数，谁调、什么理由调，合约不管
+- GitHub Actions 替代自己开电脑——免费、加密存私钥、定时触发
+
+### 私钥安全
+- 本地: .env（gitignored）
+- CI: GitHub Secrets（加密 at rest，日志自动打码）
+- .gitignore 排除 .env、node_modules、artifacts、cache
+
+---
+
+## 十九、Web3 安全防护清单
 
 - 助记词只写纸上，不截图不存网盘不发任何人
 - 任何"连接钱包签名"的网页 99% 是骗局
@@ -301,3 +355,4 @@ Solidity 0.8+ 内置溢出检查，老版本需要用 SafeMath。
 - 转账前核对完整地址，不只对头尾
 - 浏览器插件控制在 3 个以内，只官方出品
 - 面试只信任 Zoom/腾讯会议，拒绝安装"专用面试软件"
+- 课程钱包与主力钱包隔离，测试币 ≠ 真金白银

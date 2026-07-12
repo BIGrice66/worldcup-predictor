@@ -7,7 +7,8 @@
 | 文件 | 主题 | 最后更新 |
 |------|------|----------|
 | [blockchain-basics.md](blockchain-basics.md) | 区块链 & Web3 基础 | 2026-07-09 |
-| [solidity-learning-plan.md](solidity-learning-plan.md) | Solidity 学习路径 & 进度追踪 | 2026-07-09 |
+| [solidity-learning-plan.md](solidity-learning-plan.md) | Solidity 学习路径 & 进度追踪 | 2026-07-12 |
+| [web3/toldyouso-ai-admin-pipeline.md](web3/toldyouso-ai-admin-pipeline.md) | AI Admin 自动结算流水线 | 2026-07-12 |
 
 ## 使用方式
 
