@@ -11,29 +11,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
         with:
           node-version: 22
 
       - name: Install ethers
-        run: cd projects/solidity-playground && npm install ethers 2>&1
-
-      - name: Debug
-        run: |
-          echo "=== Node version ==="
-          node -v
-          echo "=== ethers check ==="
-          node -e "const e = require('ethers'); console.log('ethers', e.version)"
-          echo "=== ADMIN_KEY set? ==="
-          if [ -n "$ADMIN_KEY" ]; then echo "yes (length=${#ADMIN_KEY})"; else echo "NO"; fi
-          echo "=== DEEPSEEK_KEY set? ==="
-          if [ -n "$DEEPSEEK_KEY" ]; then echo "yes (length=${#DEEPSEEK_KEY})"; else echo "NO"; fi
-        env:
-          ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
-          DEEPSEEK_KEY: ${{ secrets.DEEPSEEK_KEY }}
+        run: cd projects/solidity-playground && npm install ethers
 
       - name: Run AI Admin
         env:
           ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
           DEEPSEEK_KEY: ${{ secrets.DEEPSEEK_KEY }}
-        run: cd projects/solidity-playground && node scripts/ai-admin.mjs --once 2>&1
+        run: cd projects/solidity-playground && node scripts/ai-admin.mjs --once
