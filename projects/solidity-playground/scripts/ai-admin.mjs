@@ -44,9 +44,46 @@ const CONFIG = {
 
 const ONCE = process.argv.includes("--once");
 
-// ——— ABI：从 artifact 读取完整 ABI ———
-const artifact = JSON.parse(readFileSync(resolve(__dirname, "../artifacts/contracts/ToldYouSo_v1_2.sol/ToldYouSo.json"), "utf-8"));
-const ABI = artifact.abi;
+// ——— ABI（仅必要函数，内联不依赖 artifact）———
+const ABI = [
+  {
+    "inputs": [],
+    "name": "getPendingResolutions",
+    "outputs": [{ "internalType": "uint256[]", "name": "", "type": "uint256[]" }],
+    "stateMutability": "view", "type": "function"
+  },
+  {
+    "inputs": [{ "internalType": "uint256", "name": "_id", "type": "uint256" }],
+    "name": "getPrediction",
+    "outputs": [
+      { "internalType": "address", "name": "pred", "type": "address" },
+      { "internalType": "uint256", "name": "cid", "type": "uint256" },
+      { "internalType": "string", "name": "q", "type": "string" },
+      { "internalType": "uint256", "name": "dl", "type": "uint256" },
+      { "internalType": "uint8", "name": "ch", "type": "uint8" },
+      { "internalType": "string", "name": "r", "type": "string" },
+      { "internalType": "uint256", "name": "s", "type": "uint256" },
+      { "internalType": "uint256", "name": "ts", "type": "uint256" },
+      { "internalType": "bool", "name": "resolved", "type": "bool" },
+      { "internalType": "bool", "name": "correct", "type": "bool" },
+      { "internalType": "bool", "name": "good", "type": "bool" },
+      { "internalType": "uint256", "name": "ups", "type": "uint256" },
+      { "internalType": "uint256", "name": "downs", "type": "uint256" },
+      { "internalType": "uint256", "name": "pc", "type": "uint256" }
+    ],
+    "stateMutability": "view", "type": "function"
+  },
+  {
+    "inputs": [
+      { "internalType": "uint256", "name": "_predId", "type": "uint256" },
+      { "internalType": "uint8", "name": "_correctChoice", "type": "uint8" },
+      { "internalType": "bool", "name": "_goodReason", "type": "bool" }
+    ],
+    "name": "resolve",
+    "outputs": [],
+    "stateMutability": "nonpayable", "type": "function"
+  }
+];
 
 // ——— 初始化 ———
 if (!CONFIG.adminKey) {
