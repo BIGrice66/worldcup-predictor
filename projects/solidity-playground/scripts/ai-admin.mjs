@@ -95,8 +95,12 @@ if (!CONFIG.deepseekKey) {
   process.exit(1);
 }
 
+// 规范化私钥：去空格换行，加 0x 前缀
+const rawKey = CONFIG.adminKey.trim();
+const adminKey = rawKey.startsWith("0x") ? rawKey : "0x" + rawKey;
+
 const provider  = new ethers.JsonRpcProvider(CONFIG.rpcUrl);
-const wallet    = new ethers.Wallet(CONFIG.adminKey, provider);
+const wallet    = new ethers.Wallet(adminKey, provider);
 const contract  = new ethers.Contract(CONFIG.contractAddr, ABI, wallet);
 
 console.log(`[AI Admin] 钱包: ${wallet.address}`);
