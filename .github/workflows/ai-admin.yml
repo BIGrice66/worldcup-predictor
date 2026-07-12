@@ -1,0 +1,28 @@
+name: AI Admin — ToldYouSo 自动结算
+
+on:
+  schedule:
+    - cron: "*/10 * * * *" # 每10分钟跑一次
+  workflow_dispatch:        # 允许手动触发
+
+jobs:
+  settle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install deps
+        run: cd projects/solidity-playground && npm install
+
+      - name: Compile
+        run: cd projects/solidity-playground && npx hardhat compile
+
+      - name: Run AI Admin
+        env:
+          ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
+          DEEPSEEK_KEY: ${{ secrets.DEEPSEEK_KEY }}
+        run: cd projects/solidity-playground && node scripts/ai-admin.mjs --once
