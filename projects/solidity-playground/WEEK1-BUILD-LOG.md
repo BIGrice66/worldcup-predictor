@@ -91,3 +91,35 @@ Week 2 计划：
 - **Remix + MetaMask 是最快的原型验证路径**，比 Hardhat 本地测试更直观
 - **合约设计先画状态机再写代码**：2x2 的 reason×correct 矩阵先定下来，代码自然跟着走
 - **别在合约里用 "bet" "赌" 这种词**：产品定性影响合规判断
+
+---
+
+## Day 6 | AI 自动结算 + GitHub Actions CI/CD
+
+**AI Admin 脚本**：`scripts/ai-admin.mjs`
+
+- DeepSeek 搜索事实判定哪个选项正确 + 判理由好不好
+- 调用合约 `resolve()` 上链结算
+- 原始问题 + 用户选择直接给 AI（不拆选项名，避免解析歧义）
+- `--once` 模式调试，不加参数持续轮询
+
+**GitHub Actions 自动化**：`.github/workflows/ai-admin.yml`
+
+- 每 10 分钟自动跑一次，手动也可触发
+- 私钥和 API Key 存 GitHub Secrets（加密，日志自动打码）
+- 不需要开电脑，GitHub 服务器跑
+
+**CI 踩坑**：
+1. ethers 是 hardhat 的传递依赖，`--omit=dev` 会跳过 → 加入 `dependencies`
+2. GitHub Secret 粘贴时容易带多余空格换行 → 脚本加 `.trim()` + 自动补 `0x`
+3. `.mjs` 文件在 `"type": "commonjs"` 的 package.json 中通过扩展名强制 ESM
+4. GitHub Actions 中 Re-run 用旧 YAML，更新后必须点 Run workflow 新触发
+
+**最终架构**：
+
+```
+用户发预测 → deadline 过 → GitHub Actions 每10分钟
+  → DeepSeek AI 搜事实判定 → resolve() 上链 → XP 到账
+```
+
+全程自动化，关了电脑也照跑。
