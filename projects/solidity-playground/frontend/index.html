@@ -44,12 +44,23 @@
   input, textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; font-family: inherit; margin-bottom: 10px; }
   textarea { resize: vertical; min-height: 60px; }
   .badge { padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; }
-  .badge-lv6 { background: linear-gradient(135deg,#ff6b6b,#feca57); color: #fff; }
+  .badge-lv6 { background: linear-gradient(135deg,#ff6b6b,#feca57,#ff6b6b); color: #fff; animation: badgeGlow 2s ease-in-out infinite; }
   .badge-lv5 { background: #ffd700; color: #333; }
   .badge-lv4 { background: #c0c0c0; color: #333; }
   .badge-lv3 { background: #cd7f32; color: #fff; }
   .badge-lv2 { background: #e0e0e0; color: #555; }
   .badge-lv1 { background: #f5f5f5; color: #999; }
+  @keyframes badgeGlow { 0%,100% { box-shadow: 0 0 6px #feca57; } 50% { box-shadow: 0 0 18px #ff6b6b, 0 0 24px #feca57; } }
+
+  .badge-hero { display: flex; align-items: center; gap: 20px; }
+  .badge-medal { width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; flex-shrink: 0; position: relative; }
+  .badge-medal-lv1 { background: #e0e0e0; box-shadow: 0 0 0 4px #bdbdbd; }
+  .badge-medal-lv2 { background: #a5d6a7; box-shadow: 0 0 0 4px #66bb6a; }
+  .badge-medal-lv3 { background: #cd7f32; box-shadow: 0 0 0 4px #8d5524, 0 0 12px rgba(205,127,50,.4); }
+  .badge-medal-lv4 { background: #e0e0e0; box-shadow: 0 0 0 4px #9e9e9e, 0 0 14px rgba(192,192,192,.5); }
+  .badge-medal-lv5 { background: linear-gradient(135deg,#ffd700,#ffed4a); box-shadow: 0 0 0 4px #b8860b, 0 0 20px rgba(255,215,0,.6); }
+  .badge-medal-lv6 { background: linear-gradient(135deg,#ff6b6b,#feca57,#ff6b6b); box-shadow: 0 0 0 4px #c62828, 0 0 24px rgba(255,107,107,.7); animation: badgeGlow 2s ease-in-out infinite; }
+  .badge-info { font-size: 13px; color: var(--muted); }
   #noWallet { text-align: center; padding: 40px; color: var(--muted); }
   .section-header { display: flex; justify-content: space-between; align-items: center; }
 </style>
@@ -65,10 +76,15 @@
 </div>
 
 <div class="container" id="app" style="display:none">
-  <div class="card">
-    <div class="row" style="justify-content:space-between">
-      <div><strong id="addr"></strong> · Lv<span id="lv"></span> <span id="badge"></span> · XP: <span id="xp"></span></div>
-      <button class="btn btn-outline" onclick="disconnectWallet()">断开</button>
+  <div class="card" id="userCard">
+    <div class="badge-hero">
+      <div class="badge-medal" id="badgeMedal">🏅</div>
+      <div style="flex:1">
+        <div style="font-size:20px;font-weight:700" id="badgeName">新秀</div>
+        <div class="badge-info"><span id="addrShort"></span> · XP <span id="xp"></span></div>
+        <div class="badge-info" id="badgeStats" style="margin-top:4px"></div>
+      </div>
+      <button class="btn btn-outline" onclick="disconnectWallet()" style="align-self:flex-start">断开</button>
     </div>
   </div>
 
@@ -117,6 +133,7 @@ const ABI = [
   "function getLevel(uint256 _cid, address _user) view returns (uint8)",
   "function getUser(uint256 _cid, address _user) view returns (tuple(uint256,uint256,uint256,uint256,uint256,string))",
   "function levelName(uint8 _lv) view returns (string)",
+  "function getNFTData(uint256 _cid, address _user) view returns (uint8, uint256, string)",
   "function communityCount() view returns (uint256)",
   "function MIN_STAKE() view returns (uint256)",
   "function MIN_REASON_LEN() view returns (uint256)",
@@ -128,6 +145,9 @@ const ABI = [
 
 let provider, signer, contract, account;
 const CID = 1; // community ID
+
+const LV_EMOJI = { 1:'🌱', 2:'🌿', 3:'🪙', 4:'🥈', 5:'🥇', 6:'👑' };
+const LV_RING = ['','badge-medal-lv1','badge-medal-lv2','badge-medal-lv3','badge-medal-lv4','badge-medal-lv5','badge-medal-lv6'];
 
 // ---- 选项解析 ----
 function parseQuestionOptions(q) {
@@ -233,11 +253,17 @@ async function loadUser() {
     const lv = await contract.getLevel(CID, account);
     const u = await contract.getUser(CID, account);
     const name = await contract.levelName(lv);
-    document.getElementById('addr').textContent = account.slice(0,6)+'...'+account.slice(-4);
-    document.getElementById('lv').textContent = lv.toString();
+    const nft = await contract.getNFTData(CID, account).catch(() => null);
+    document.getElementById('addrShort').textContent = account.slice(0,6)+'...'+account.slice(-4);
     document.getElementById('xp').textContent = u[0].toString();
-    const bc = 'badge badge-lv' + lv;
-    document.getElementById('badge').innerHTML = `<span class="${bc}">${name}</span>`;
+    document.getElementById('badgeName').textContent = name;
+    // Badge medal
+    const medal = document.getElementById('badgeMedal');
+    medal.textContent = LV_EMOJI[lv] || '🏅';
+    medal.className = 'badge-medal ' + (LV_RING[lv] || 'badge-medal-lv1');
+    // Stats: nft returns (level, totalWon, uri)
+    const totalWon = nft ? nft[1] : 0n;
+    document.getElementById('badgeStats').textContent = `今日 ${u[1]}次预测 · 锁定 ${ethers.formatEther(totalWon)} MON`;
   } catch(e) { console.error(e); }
 }
 
