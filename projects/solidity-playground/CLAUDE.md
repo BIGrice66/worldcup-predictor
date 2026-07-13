@@ -18,8 +18,8 @@
   - V1.0: `0x92E03E...98e4d` (tx `0xa652...ad1a`, block #43756264)
   - V1.1: `0x3697A00...DF112`
   - **V1.2**: `0x78806ACC...10FF` (tx `0x6c9e...a48a`, block #44003673)
-- [x] 前端: `frontend/index.html` — ethers.js v6 连接 V1.2 合约, `localhost:8080`
-- [x] **AI 自动结算**: GitHub Actions 每10分钟 + DeepSeek API → 自动 resolve()
+- [x] 前端: `frontend/index.html` — ethers.js v6 连接 V1.2 合约, 部署到 https://toldyouso.netlify.app
+- [x] **AI 自动结算**: GitHub Actions 每10分钟 + DeepSeek API → 强制联网搜索 → 自动 resolve()
 - [ ] 第五课：ERC-20 代币
 - [ ] 第六课：Oracle
 
@@ -27,7 +27,8 @@
 
 ```
 用户发预测 → deadline 过 → GitHub Actions 每10分钟
-  → DeepSeek AI 搜事实判定对错 + 判理由好坏
+  → DuckDuckGo 多路搜索交叉验证 → 搜不到不结算
+  → DeepSeek AI 判定对错 + 判理由好坏
   → resolve() 上链 → XP 自动结算 → 段位更新
 ```
 
