@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ToldYouSo — 链上判断力</title>
+<script src="https://unpkg.com/ethers@6.7.0/dist/ethers.umd.min.js"
+        onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/ethers@6.7.0/dist/ethers.umd.min.js'"></script>
+<style>
+  :root { --bg: #f5f5f5; --card: #fff; --primary: #c62828; --green: #2e7d32; --text: #222; --muted: #888; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+  .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+  header { background: var(--primary); color: #fff; padding: 20px 0; text-align: center; margin-bottom: 24px; }
+  header h1 { font-size: 24px; }
+  .card { background: var(--card); border-radius: 10px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  .card h2 { font-size: 18px; margin-bottom: 12px; color: var(--primary); }
+  .btn { padding: 8px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-outline { background: #fff; color: var(--primary); border: 2px solid var(--primary); }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; }
+  .tag-correct { background: #c8e6c9; color: #2e7d32; }
+  .tag-wrong { background: #ffcdd2; color: #c62828; }
+  .tag-pending { background: #fff3e0; color: #e65100; }
+  .pred-item { border-bottom: 1px solid #eee; padding: 14px 0; }
+  .pred-item:last-child { border-bottom: none; }
+  .pred-q { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .pred-meta { font-size: 13px; color: var(--muted); }
+  .pred-votes { display: flex; gap: 12px; margin-top: 8px; }
+  .pred-votes button { padding: 4px 14px; font-size: 13px; }
+  .leaderboard table { width: 100%; border-collapse: collapse; }
+  .leaderboard th, .leaderboard td { padding: 8px 12px; text-align: left; border-bottom: 1px solid #eee; font-size: 14px; }
+  .leaderboard th { color: var(--muted); font-weight: 600; }
+  input, textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; font-family: inherit; margin-bottom: 10px; }
+  textarea { resize: vertical; min-height: 60px; }
+  .badge { padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; }
+  .badge-lv6 { background: linear-gradient(135deg,#ff6b6b,#feca57); color: #fff; }
+  .badge-lv5 { background: #ffd700; color: #333; }
+  .badge-lv4 { background: #c0c0c0; color: #333; }
+  .badge-lv3 { background: #cd7f32; color: #fff; }
+  .badge-lv2 { background: #e0e0e0; color: #555; }
+  .badge-lv1 { background: #f5f5f5; color: #999; }
+  #noWallet { text-align: center; padding: 40px; color: var(--muted); }
+  .section-header { display: flex; justify-content: space-between; align-items: center; }
+</style>
+</head>
+<body>
+<header>
+  <div class="container"><h1>ToldYouSo / 我早就说了</h1><p style="font-size:14px;opacity:.8">链上判断力声誉系统 · Monad Testnet</p></div>
+</header>
+
+<div class="container" id="noWallet">
+  <p>请安装 MetaMask 并切换到 Monad Testnet</p>
+  <button class="btn btn-primary" onclick="connectWallet()" style="margin-top:12px">连接钱包</button>
+</div>
+
+<div class="container" id="app" style="display:none">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div><strong id="addr"></strong> · Lv<span id="lv"></span> <span id="badge"></span> · XP: <span id="xp"></span></div>
+      <button class="btn btn-outline" onclick="disconnectWallet()">断开</button>
+    </div>
+  </div>
+
+  <div class="card" id="predictCard">
+    <h2>发布预测</h2>
+    <input type="text" id="qInput" placeholder="预测标题，如：阿根廷vs巴西谁会赢？">
+    <div class="row" style="margin-bottom:10px">
+      <select id="choiceInput" style="padding:10px;border-radius:6px;border:1px solid #ddd;font-size:14px">
+        <option value="0">选项 0</option>
+        <option value="1">选项 1</option>
+      </select>
+      <input type="text" id="deadlineInput" placeholder="截止时间戳（Unix秒）" style="flex:1">
+    </div>
+    <textarea id="reasonInput" placeholder="理由（至少20字）..."></textarea>
+    <div class="row">
+      <button class="btn btn-primary" onclick="doPredict()">发布预测 (0.1 MON)</button>
+      <span id="predictStatus" style="color:var(--muted);font-size:13px"></span>
+    </div>
+  </div>
+
+  <div class="card" id="predListCard">
+    <div class="section-header"><h2>预测列表</h2><button class="btn btn-outline" onclick="loadPredictions()">刷新</button></div>
+    <div id="predList">加载中...</div>
+  </div>
+
+  <div class="card leaderboard" id="lbCard">
+    <h2>排行榜</h2>
+    <div id="leaderboard">加载中...</div>
+  </div>
+</div>
+
+<script>
+const CONTRACT_ADDR = '0x78806ACC40a3930bb4d8F35Bf7a6C1A8C51710FF';
+const ABI = [
+  "function predict(uint256 _communityId, string _question, uint256 _deadline, uint8 _choice, string _reason) payable",
+  "function voteReason(uint256 _predId, bool _upvote)",
+  "function resolve(uint256 _predId, uint8 _correctChoice, bool _goodReason)",
+  "function registerCommunity(string _name, address _admin)",
+  "function getPredictionCount() view returns (uint256)",
+  "function getPrediction(uint256) view returns (address,uint256,string,uint256,uint8,string,uint256,uint256,bool,bool,bool,uint256,uint256,uint256)",
+  "function getLevel(uint256 _cid, address _user) view returns (uint8)",
+  "function getUser(uint256 _cid, address _user) view returns (tuple(uint256,uint256,uint256,uint256,uint256,string))",
+  "function levelName(uint8 _lv) view returns (string)",
+  "function communityCount() view returns (uint256)",
+  "function MIN_STAKE() view returns (uint256)",
+  "function MIN_REASON_LEN() view returns (uint256)",
+  "event Predicted(uint256 indexed predId, address indexed predictor, uint256 communityId)",
+  "event Voted(uint256 indexed predId, address voter, bool upvote)",
+  "event Resolved(uint256 indexed predId, bool correct, bool goodReason)",
+  "event LevelUp(address indexed user, uint256 communityId, uint8 newLevel)"
+];
+
+let provider, signer, contract, account;
+const CID = 1; // community ID
+
+async function connectWallet() {
+  if (!window.ethereum) return alert('请安装 MetaMask');
+  await window.ethereum.request({ method: 'eth_requestAccounts' });
+  provider = new ethers.BrowserProvider(window.ethereum);
+  signer = await provider.getSigner();
+  account = await signer.getAddress();
+  contract = new ethers.Contract(CONTRACT_ADDR, ABI, signer);
+
+  document.getElementById('noWallet').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  await loadUser();
+  await loadPredictions();
+  await loadLeaderboard();
+
+  window.ethereum.on('accountsChanged', () => location.reload());
+}
+
+function disconnectWallet() { location.reload(); }
+
+async function loadUser() {
+  try {
+    const lv = await contract.getLevel(CID, account);
+    const u = await contract.getUser(CID, account);
+    const name = await contract.levelName(lv);
+    document.getElementById('addr').textContent = account.slice(0,6)+'...'+account.slice(-4);
+    document.getElementById('lv').textContent = lv.toString();
+    document.getElementById('xp').textContent = u[0].toString();
+    const bc = 'badge badge-lv' + lv;
+    document.getElementById('badge').innerHTML = `<span class="${bc}">${name}</span>`;
+  } catch(e) { console.error(e); }
+}
+
+async function loadPredictions() {
+  const div = document.getElementById('predList');
+  try {
+    const count = await contract.getPredictionCount();
+    if (count === 0n) { div.innerHTML = '<p style="color:var(--muted)">暂无预测</p>'; return; }
+    let html = '';
+    for (let i = Number(count) - 1; i >= 0; i--) {
+      const p = await contract.getPrediction(i);
+      const [pred, cid, q, dl, ch, reason, stake, ts, resolved, correct, good, ups, downs, pc] = p;
+      let statusTag = '';
+      if (resolved) {
+        statusTag = correct ? '<span class="tag tag-correct">预测正确</span>' : '<span class="tag tag-wrong">预测错误</span>';
+        if (good) statusTag += ' <span class="tag tag-correct">理由优秀</span>';
+      } else if (Number(dl) * 1000 < Date.now()) {
+        statusTag = '<span class="tag tag-pending">待结算</span>';
+      } else {
+        statusTag = '<span class="tag tag-pending">进行中</span>';
+      }
+      html += `<div class="pred-item">
+        <div class="pred-q">#${i} ${q} — <span style="color:${ch===0?'#1565c0':'#c62828'}">选项${ch}</span></div>
+        <div class="pred-meta">${pred.slice(0,6)}...${pred.slice(-4)} · 押金 ${ethers.formatEther(stake)} MON · ${new Date(Number(ts)*1000).toLocaleString('zh-CN')}</div>
+        <div class="pred-meta">理由: ${reason} ${statusTag}</div>
+        <div class="pred-votes">
+          <span style="font-size:13px">👍 ${ups} 👎 ${downs} (${pc} 参与)</span>
+          ${!resolved ? `<button class="btn btn-green" onclick="doVote(${i},true)">理由好</button><button class="btn btn-outline" onclick="doVote(${i},false)" style="border-color:#c62828;color:#c62828">理由烂</button>` : ''}
+        </div>
+      </div>`;
+    }
+    div.innerHTML = html;
+  } catch(e) { div.innerHTML = '<p style="color:red">加载失败: '+e.message+'</p>'; }
+}
+
+async function doVote(predId, upvote) {
+  try {
+    document.getElementById('predictStatus').textContent = '投票中...';
+    const tx = await contract.voteReason(predId, upvote);
+    await tx.wait();
+    document.getElementById('predictStatus').textContent = '投票成功!';
+    await loadPredictions();
+    await loadUser();
+  } catch(e) {
+    document.getElementById('predictStatus').textContent = '失败: '+e.reason||e.message;
+  }
+}
+
+async function doPredict() {
+  const q = document.getElementById('qInput').value.trim();
+  const choice = parseInt(document.getElementById('choiceInput').value);
+  const dl = parseInt(document.getElementById('deadlineInput').value);
+  const reason = document.getElementById('reasonInput').value.trim();
+  try {
+    document.getElementById('predictStatus').textContent = '交易中...';
+    const tx = await contract.predict(CID, q, dl, choice, reason, { value: ethers.parseEther('0.1') });
+    await tx.wait();
+    document.getElementById('predictStatus').textContent = '发布成功!';
+    document.getElementById('qInput').value = '';
+    document.getElementById('reasonInput').value = '';
+    await loadPredictions();
+  } catch(e) {
+    document.getElementById('predictStatus').textContent = '失败: '+(e.reason||e.message);
+  }
+}
+
+async function loadLeaderboard() {
+  const div = document.getElementById('leaderboard');
+  div.innerHTML = '<p style="color:var(--muted)">排行榜待扩展（需索引链上用户）</p>';
+}
+</script>
+</body>
+</html>

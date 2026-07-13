@@ -1,0 +1,3 @@
+[build]
+  publish = "projects/solidity-playground/deploy"
+  command = ""
