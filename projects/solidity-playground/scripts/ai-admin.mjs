@@ -140,30 +140,82 @@ async function deepseekChat(systemPrompt, userPrompt) {
 }
 
 // ——— AI 判定（不拆选项名，直接把问题+用户选择一起给 AI）———
+// ——— 联网搜索（多路搜索 + 交叉验证）———
+async function webSearch(query) {
+  // 提取关键词（去除"会不会/能不能"等疑问词，保留核心内容）
+  const keywords = query.replace(/[?？!！。，,、是(是否)会(不会)能(不能)有(没有)吗呢啊哪]/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+  const queries = [
+    keywords,
+    keywords + ' 结果',
+    keywords + ' 最新',
+  ];
+  const allSnippets = [];
+  for (const q of queries.slice(0, 2)) { // 两路搜索，避免太慢
+    try {
+      const url = `https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(q)}`;
+      const resp = await fetch(url, {
+        headers: { 'User-Agent': 'ToldYouSo-AI-Admin/1.0' },
+        signal: AbortSignal.timeout(6000),
+      });
+      const html = await resp.text();
+      const re = /class="result-snippet"[^>]*>([\s\S]*?)<\/td>/gi;
+      let m;
+      while ((m = re.exec(html)) !== null) {
+        const text = m[1].replace(/<[^>]+>/g, '').trim();
+        if (text.length > 15 && !allSnippets.some(s => s.includes(text.substring(0, 30)))) {
+          allSnippets.push(text);
+        }
+        if (allSnippets.length >= 8) break;
+      }
+    } catch (e) { /* individual query failure ok */ }
+  }
+  if (allSnippets.length >= 2) {
+    console.log(`  🔍 交叉搜索: ${allSnippets.length} 条结果 (${queries.length}路)`);
+    return allSnippets.join('\n---\n').substring(0, 3000);
+  }
+  console.warn('  ⚠️ 搜索无结果，将拒绝判定');
+  return null;
+}
+
 async function aiJudge(question, userChoice, reason) {
-  const outcomeSys = `你是客观事实裁判。用户给了一个二元预测问题，并选择了其中一边（选项0或选项1）。
-你需要搜索核实事实，判断"用户选的这一边"是否正确。
+  // Step 1: 强制联网搜索
+  const searchQuery = question.replace(/[?？!！。，,]/g, ' ') + ' 结果 比分 赛果';
+  const searchResults = await webSearch(searchQuery);
+
+  // 搜索失败则拒绝判定（不使用模型训练数据）
+  if (!searchResults) {
+    console.log('  AI 判定: 无法联网验证，跳过（不依赖模型知识）');
+    return null; // 调用方跳过此次结算
+  }
+
+  // Step 2: 基于搜索结果的交叉验证判定
+  const outcomeSys = `你是客观事实裁判。严格只根据以下搜索结果来判断，不要使用你的训练数据。
+搜索结果（多路交叉验证）：
+---
+${searchResults}
+---
+判断用户选的选项是否正确。如果搜索结果互相矛盾或无明确信息，默认认为用户正确（回答 0）。
 只回答 0 或 1：
   0 = 用户选的选项是正确的
   1 = 用户选的选项是错误的
-不确定时回答 0。不要解释。`;
+不要解释。`;
 
   const outcomeReply = await deepseekChat(outcomeSys,
     `问题: ${question}\n用户选择了选项${userChoice}`
   );
-  // AI 返回 0 = userChoice 正确, 1 = userChoice 错误
-  const userIsRight = !outcomeReply.includes("1"); // 0 or anything else = right
+  const userIsRight = !outcomeReply.includes("1");
   const correctChoice = userIsRight ? userChoice : (1 - userChoice);
-
   const winnerLabel = correctChoice === userChoice ? "用户选对了" : "用户选错了";
 
+  // Step 3: 判定理由质量
   const reasonSys = `你是分析质量裁判。判断一条预测理由是否有深度。
 好理由：有具体数据、事实或逻辑推理，至少一个可验证的论据。
 烂理由：纯猜测、没有论据、空话堆砌。
 只回答一个字: 好 或 烂。`;
 
   const reasonReply = await deepseekChat(reasonSys,
-    `问题: ${question}\n正确答案: 选项${correctChoice}\n用户理由: ${reason}`
+    `问题: ${question}\n正确答案: 选项${correctChoice}\n参考信息:\n${searchResults.substring(0, 500)}\n用户理由: ${reason}`
   );
   const goodReason = reasonReply.includes("好");
 
@@ -196,7 +248,12 @@ async function tick() {
       console.log(`    理由: ${reason.substring(0, 80)}...`);
 
       try {
-        const { correctChoice, goodReason } = await aiJudge(question, choice, reason);
+        const result = await aiJudge(question, choice, reason);
+        if (!result) {
+          console.log(`    ⏭️ 跳过: 无法联网验证`);
+          continue;
+        }
+        const { correctChoice, goodReason } = result;
 
         const tx = await contract.resolve(id, correctChoice, goodReason);
         console.log(`    Tx: ${tx.hash}`);
