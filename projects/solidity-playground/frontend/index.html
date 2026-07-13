@@ -31,6 +31,13 @@
   .pred-meta { font-size: 13px; color: var(--muted); }
   .pred-votes { display: flex; gap: 12px; margin-top: 8px; }
   .pred-votes button { padding: 4px 14px; font-size: 13px; }
+  .vote-btn { position: relative; min-width: 64px; }
+  .vote-btn:disabled { opacity: .4; cursor: not-allowed; }
+  .vote-status { font-size: 12px; margin-left: 6px; font-weight: 600; }
+  .vote-status-ok { color: #2e7d32; }
+  .vote-status-err { color: #c62828; }
+  .vote-spinner { display: inline-block; width: 10px; height: 10px; border: 2px solid #fff; border-top-color: transparent; border-radius: 50%; animation: spin .6s linear infinite; margin-right: 4px; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
   .leaderboard table { width: 100%; border-collapse: collapse; }
   .leaderboard th, .leaderboard td { padding: 8px 12px; text-align: left; border-bottom: 1px solid #eee; font-size: 14px; }
   .leaderboard th { color: var(--muted); font-weight: 600; }
@@ -173,7 +180,7 @@ async function loadPredictions() {
         <div class="pred-meta">理由: ${reason} ${statusTag}</div>
         <div class="pred-votes">
           <span style="font-size:13px">👍 ${ups} 👎 ${downs} (${pc} 参与)</span>
-          ${!resolved ? `<button class="btn btn-green" onclick="doVote(${i},true)">理由好</button><button class="btn btn-outline" onclick="doVote(${i},false)" style="border-color:#c62828;color:#c62828">理由烂</button>` : ''}
+          ${!resolved ? `<button class="btn btn-green vote-btn" id="up-${i}" onclick="doVote(${i},true)">👍 理由好</button><button class="btn btn-outline vote-btn" id="dn-${i}" onclick="doVote(${i},false)" style="border-color:#c62828;color:#c62828">👎 理由烂</button><span class="vote-status" id="vs-${i}"></span>` : `<span class="vote-status vote-status-ok">已结算</span>`}
         </div>
       </div>`;
     }
@@ -182,15 +189,28 @@ async function loadPredictions() {
 }
 
 async function doVote(predId, upvote) {
+  const statusEl = document.getElementById('vs-' + predId);
+  const upBtn = document.getElementById('up-' + predId);
+  const dnBtn = document.getElementById('dn-' + predId);
   try {
-    document.getElementById('predictStatus').textContent = '投票中...';
+    if (upBtn) upBtn.disabled = true;
+    if (dnBtn) dnBtn.disabled = true;
+    statusEl.textContent = '';
+    statusEl.className = 'vote-status';
+    statusEl.innerHTML = '<span class="vote-spinner"></span>确认中...';
     const tx = await contract.voteReason(predId, upvote);
+    statusEl.innerHTML = '<span class="vote-spinner"></span>上链中...';
     await tx.wait();
-    document.getElementById('predictStatus').textContent = '投票成功!';
+    statusEl.textContent = '已投票';
+    statusEl.className = 'vote-status vote-status-ok';
     await loadPredictions();
     await loadUser();
   } catch(e) {
-    document.getElementById('predictStatus').textContent = '失败: '+e.reason||e.message;
+    const msg = e.reason || e.message || '未知错误';
+    statusEl.textContent = msg.length > 20 ? msg.slice(0,20)+'...' : msg;
+    statusEl.className = 'vote-status vote-status-err';
+    if (upBtn) upBtn.disabled = false;
+    if (dnBtn) dnBtn.disabled = false;
   }
 }
 
