@@ -109,6 +109,7 @@ const CONTRACT_ADDR = '0x78806ACC40a3930bb4d8F35Bf7a6C1A8C51710FF';
 const ABI = [
   "function predict(uint256 _communityId, string _question, uint256 _deadline, uint8 _choice, string _reason) payable",
   "function voteReason(uint256 _predId, bool _upvote)",
+  "function voted(uint256, address) view returns (bool)",
   "function resolve(uint256 _predId, uint8 _correctChoice, bool _goodReason)",
   "function registerCommunity(string _name, address _admin)",
   "function getPredictionCount() view returns (uint256)",
@@ -258,13 +259,15 @@ async function loadPredictions() {
       } else {
         statusTag = '<span class="tag tag-pending">进行中</span>';
       }
+      const alreadyVoted = resolved ? true : await contract.voted(i, account).catch(() => false);
+      const canVote = !resolved && !alreadyVoted && pred.toLowerCase() !== account.toLowerCase();
       html += `<div class="pred-item">
         <div class="pred-q">#${i} ${q} — <span style="color:${ch===0?'#1565c0':'#c62828'}">${optionLabel(q, ch)}</span></div>
         <div class="pred-meta">${pred.slice(0,6)}...${pred.slice(-4)} · 押金 ${ethers.formatEther(stake)} MON · ${new Date(Number(ts)*1000).toLocaleString('zh-CN')}</div>
         <div class="pred-meta">理由: ${reason} ${statusTag}</div>
         <div class="pred-votes">
           <span style="font-size:13px">👍 ${ups} 👎 ${downs} (${pc} 参与)</span>
-          ${!resolved ? `<button class="btn btn-green vote-btn" id="up-${i}" onclick="doVote(${i},true)">👍 理由好</button><button class="btn btn-outline vote-btn" id="dn-${i}" onclick="doVote(${i},false)" style="border-color:#c62828;color:#c62828">👎 理由烂</button><span class="vote-status" id="vs-${i}"></span>` : `<span class="vote-status vote-status-ok">已结算</span>`}
+          ${canVote ? `<button class="btn btn-green vote-btn" id="up-${i}" onclick="doVote(${i},true)">👍 理由好</button><button class="btn btn-outline vote-btn" id="dn-${i}" onclick="doVote(${i},false)" style="border-color:#c62828;color:#c62828">👎 理由烂</button><span class="vote-status" id="vs-${i}"></span>` : resolved ? `<span class="vote-status vote-status-ok">已结算</span>` : `<span class="vote-status">${pred.toLowerCase() === account.toLowerCase() ? '自己的预测' : '已投票'}</span>`}
         </div>
       </div>`;
     }
@@ -290,11 +293,15 @@ async function doVote(predId, upvote) {
     await loadPredictions();
     await loadUser();
   } catch(e) {
-    const msg = e.reason || e.message || '未知错误';
+    const msg = e.reason || (e.error && e.error.message) || e.message || '未知错误';
     statusEl.textContent = msg.length > 20 ? msg.slice(0,20)+'...' : msg;
     statusEl.className = 'vote-status vote-status-err';
     if (upBtn) upBtn.disabled = false;
     if (dnBtn) dnBtn.disabled = false;
+    // Fallback alert so user always sees the error
+    if (e.reason) alert('投票失败: ' + e.reason);
+    else if (e.message && e.message.includes('user rejected')) alert('交易已取消');
+    else if (!e.message || !e.message.includes('user rejected')) alert('投票失败，请检查 MetaMask 并重试');
   }
 }
 
