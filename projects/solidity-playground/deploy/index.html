@@ -250,7 +250,8 @@ function disconnectWallet() { location.reload(); }
 
 async function loadUser() {
   try {
-    const lv = await contract.getLevel(CID, account);
+    const lvReal = await contract.getLevel(CID, account);
+    const lv = 6; // 临时：预览传奇勋章
     const u = await contract.getUser(CID, account);
     const name = await contract.levelName(lv);
     const nft = await contract.getNFTData(CID, account).catch(() => null);
