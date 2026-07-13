@@ -1,3 +1,4 @@
 [build]
   publish = "projects/solidity-playground/deploy"
   command = ""
+  functions = "netlify/functions"
