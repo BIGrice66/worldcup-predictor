@@ -80,7 +80,8 @@
         <option value="0">选项 0</option>
         <option value="1">选项 1</option>
       </select>
-      <input type="text" id="deadlineInput" placeholder="截止时间戳（Unix秒）" style="flex:1">
+      <input type="datetime-local" id="deadlineInput" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:6px;font-size:14px" onchange="updateTsPreview()">
+      <span id="tsPreview" style="font-size:12px;color:var(--muted);min-width:100px"></span>
     </div>
     <textarea id="reasonInput" placeholder="理由（至少20字）..."></textarea>
     <div class="row">
@@ -134,6 +135,12 @@ async function connectWallet() {
 
   document.getElementById('noWallet').style.display = 'none';
   document.getElementById('app').style.display = 'block';
+
+  // 默认截止时间 = 24小时后
+  const def = new Date(Date.now() + 86400000);
+  document.getElementById('deadlineInput').value = def.toISOString().slice(0,16);
+  updateTsPreview();
+
   await loadUser();
   await loadPredictions();
   await loadLeaderboard();
@@ -214,10 +221,21 @@ async function doVote(predId, upvote) {
   }
 }
 
+function updateTsPreview() {
+  const v = document.getElementById('deadlineInput').value;
+  const ts = v ? Math.floor(new Date(v).getTime() / 1000) : 0;
+  document.getElementById('tsPreview').textContent = ts ? 'Unix: ' + ts : '';
+}
+
 async function doPredict() {
   const q = document.getElementById('qInput').value.trim();
   const choice = parseInt(document.getElementById('choiceInput').value);
-  const dl = parseInt(document.getElementById('deadlineInput').value);
+  const dlStr = document.getElementById('deadlineInput').value;
+  const dl = dlStr ? Math.floor(new Date(dlStr).getTime() / 1000) : 0;
+  if (!dl || dl <= Math.floor(Date.now() / 1000)) {
+    document.getElementById('predictStatus').textContent = '截止时间必须在将来';
+    return;
+  }
   const reason = document.getElementById('reasonInput').value.trim();
   try {
     document.getElementById('predictStatus').textContent = '交易中...';
